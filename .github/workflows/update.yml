@@ -1,0 +1,29 @@
+name: Refresh Market Snapshot
+
+on:
+  schedule:
+    # Every 30 minutes on weekdays during EU + US market hours (07:00-22:30 UTC)
+    - cron: '*/30 7-22 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Collect baseline quotes & rebuild
+        run: |
+          python3 -m collect.quotes
+          python3 build.py
+      - name: Commit updated snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/snapshot.json docs/index.html
+          git diff --cached --quiet || (git commit -m "Update market snapshot" && git push)
