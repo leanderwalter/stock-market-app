@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#ffffff" id="meta-theme">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -16,9 +16,15 @@
 :root{
   color-scheme:light;
   --paper:#fff;--ink:#000;--muted:#606060;--faint:#9a9a9a;
-  --rule:#bbb;--hair:#e6e6e6;--wash:#f7f7f7;
+  --rule:#bbb;--hair:#e6e6e6;--wash:#f7f7f7;--ctrl-bg:rgba(255,255,255,.97);
   --up:#116633;--dn:#a61c1c;
   --serif:"Times New Roman",Times,serif;
+}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#0e0e10;--ink:#f2f2f2;--muted:#9a9a9e;--faint:#66666a;
+  --rule:#3a3a3e;--hair:#232327;--wash:#18181b;--ctrl-bg:rgba(14,14,16,.96);
+  --up:#34d369;--dn:#ff5a52;
 }
 *,*::before,*::after{box-sizing:border-box}
 html{font-size:100%;-webkit-text-size-adjust:100%;scroll-padding-top:4.5rem}
@@ -42,7 +48,7 @@ a{color:inherit;text-decoration:underline dotted}
 /* Sticky Currency + Live Control Bar */
 .ctrl{
   position:sticky;top:0;z-index:20;
-  background:rgba(255,255,255,.97);
+  background:var(--ctrl-bg);
   backdrop-filter:blur(4px);
   display:flex;align-items:center;justify-content:space-between;gap:.6rem 1rem;
   padding:.5rem 0;border-bottom:1px solid var(--ink);flex-wrap:wrap;
@@ -50,13 +56,13 @@ a{color:inherit;text-decoration:underline dotted}
 .tabs{display:inline-flex;border:1px solid var(--ink)}
 .tabs button{
   font:normal .86rem/1 var(--serif);letter-spacing:.03em;
-  border:0;background:#fff;color:#000;
+  border:0;background:var(--paper);color:var(--ink);
   padding:.48rem .9rem;min-height:36px;cursor:pointer;
 }
 .tabs button+button{border-left:1px solid var(--ink)}
-.tabs button.on{background:#000;color:#fff}
+.tabs button.on{background:var(--ink);color:var(--paper)}
 
-.status-wrap{display:flex;align-items:center;gap:.65rem;font-size:.78rem;color:var(--muted);flex-wrap:wrap}
+.status-wrap{display:flex;align-items:center;gap:.55rem;font-size:.78rem;color:var(--muted);flex-wrap:wrap}
 .live{
   display:inline-flex;align-items:center;gap:.44em;
   padding:.32em .6em;background:var(--ink);color:var(--paper);
@@ -67,16 +73,16 @@ a{color:inherit;text-decoration:underline dotted}
   box-shadow:inset 0 0 0 1px currentColor;background:currentColor;
   animation:pulse 2.4s ease-in-out infinite;
 }
-.live.snap{background:#fff;color:var(--ink);border:1px solid var(--ink)}
+.live.snap{background:var(--paper);color:var(--ink);border:1px solid var(--ink)}
 .live.snap::before{animation:none;background:transparent}
 @keyframes pulse{0%,10%,90%,100%{background-color:currentColor}45%,55%{background-color:transparent}}
 
 .ref-btn{
   font:normal .78rem/1 var(--serif);
-  border:1px solid var(--ink);background:#fff;color:#000;
-  padding:.36rem .65rem;min-height:30px;cursor:pointer;
+  border:1px solid var(--ink);background:var(--paper);color:var(--ink);
+  padding:.36rem .62rem;min-height:30px;cursor:pointer;
 }
-.ref-btn:active{background:#000;color:#fff}
+.ref-btn:active{background:var(--ink);color:var(--paper)}
 .ref-btn[disabled]{opacity:.55;cursor:wait}
 
 /* Overview Tiles */
@@ -134,21 +140,21 @@ tr.detail td{padding:.75rem 0 1.05rem;border-bottom:1px solid var(--ink);backgro
 .det-ret small{color:var(--muted);font-size:.76rem}
 .clr-btn{
   font:.72rem/1 var(--serif);border:1px solid var(--ink);
-  background:#fff;color:#000;padding:.2rem .45rem;cursor:pointer;
+  background:var(--paper);color:var(--ink);padding:.2rem .45rem;cursor:pointer;
 }
-.clr-btn:active{background:#000;color:#fff}
+.clr-btn:active{background:var(--ink);color:var(--paper)}
 .chart-hint{font-size:.7rem;color:var(--muted);margin-top:.2rem}
 .rng{display:flex;gap:.28rem;flex-wrap:wrap;margin-bottom:.45rem}
 .rng button{
   font:.76rem/1 var(--serif);border:1px solid var(--ink);
-  background:#fff;color:#000;padding:.32rem .58rem;min-height:28px;cursor:pointer;
+  background:var(--paper);color:var(--ink);padding:.32rem .58rem;min-height:28px;cursor:pointer;
 }
-.rng button.on{background:#000;color:#fff}
+.rng button.on{background:var(--ink);color:var(--paper)}
 
 /* Returns Strip (YTD, 1Y, 3Y, 5Y) */
 .rets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;margin:.6rem 0}
 .rtile{
-  border:1px solid var(--rule);padding:.4rem .55rem;cursor:pointer;background:#fff;
+  border:1px solid var(--rule);padding:.4rem .55rem;cursor:pointer;background:var(--paper);
 }
 .rtile:hover{border-color:var(--ink)}
 .rtile.on{border-color:var(--ink);background:var(--wash)}
@@ -171,7 +177,7 @@ tr.detail td{padding:.75rem 0 1.05rem;border-bottom:1px solid var(--ink);backgro
 /* 52W Range Bar */
 .w52{margin-top:.2rem}
 .w52-track{position:relative;height:4px;background:var(--hair);margin:.25rem 0 .15rem}
-.w52-dot{position:absolute;top:-3px;width:4px;height:10px;background:#000;transform:translateX(-50%)}
+.w52-dot{position:absolute;top:-3px;width:4px;height:10px;background:var(--ink);transform:translateX(-50%)}
 .w52-ends{display:flex;justify-content:space-between;font-size:.68rem;color:var(--muted)}
 
 /* SVG Plot */
@@ -179,9 +185,9 @@ tr.detail td{padding:.75rem 0 1.05rem;border-bottom:1px solid var(--ink);backgro
 .plot svg{display:block;width:100%;overflow:visible;touch-action:pan-y}
 svg text{font-family:var(--serif);font-size:11px;fill:var(--muted)}
 .tip{
-  position:absolute;top:0;pointer-events:none;background:#fff;
-  border:1px solid #000;padding:.26rem .42rem;font-size:.75rem;
-  line-height:1.3;white-space:nowrap;z-index:5;
+  position:absolute;top:0;pointer-events:none;background:var(--paper);
+  border:1px solid var(--ink);padding:.26rem .42rem;font-size:.75rem;
+  line-height:1.3;white-space:nowrap;z-index:5;color:var(--ink);
 }
 .tip b{font-weight:normal;color:var(--muted)}
 .empty-msg{font-size:.82rem;color:var(--muted);padding:1.5rem 0;text-align:center}
@@ -213,7 +219,7 @@ footer ul{padding-left:1.2em;margin:.35rem 0}
   .det-meta{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tabbar{
     display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;
-    background:#fff;border-top:1px solid var(--ink);
+    background:var(--paper);border-top:1px solid var(--ink);
     padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
   .tabbar a{
@@ -258,6 +264,7 @@ footer ul{padding-left:1.2em;margin:.35rem 0}
     <span class="live snap" id="badge">SNAP</span>
     <span id="updated">Loading…</span>
     <button type="button" class="ref-btn" id="btn-refresh">↻ Refresh</button>
+    <button type="button" class="ref-btn" id="btn-theme" aria-label="Toggle Light or Dark mode">Dark</button>
   </div>
 </div>
 
@@ -302,6 +309,7 @@ const GROUPS = [
 
 const STATE = {
   tab: (location.hash === '#eur' || (!location.hash && localStorage.getItem('mkt_tab') === 'eur')) ? 'eur' : 'usd',
+  theme: localStorage.getItem('mkt_theme') === 'dark' ? 'dark' : 'light',
   quotes: JSON.parse(JSON.stringify((BOOT && BOOT.snapshot && BOOT.snapshot.quotes) || {})),
   fx: Object.assign({}, (BOOT && BOOT.snapshot && BOOT.snapshot.fx) || {USD_EUR: 0.934, EUR_USD: 1.07, KRW_EUR: 0.000694}),
   krx: Object.assign({}, (BOOT && BOOT.snapshot && BOOT.snapshot.krx) || {}),
@@ -312,6 +320,17 @@ const STATE = {
   openId: null,
   chartCache: new Map(),
 };
+
+function applyTheme(th) {
+  STATE.theme = th === 'dark' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = STATE.theme;
+  localStorage.setItem('mkt_theme', STATE.theme);
+  const mt = $('meta-theme');
+  if (mt) mt.content = STATE.theme === 'dark' ? '#0e0e10' : '#ffffff';
+  const bt = $('btn-theme');
+  if (bt) bt.textContent = STATE.theme === 'dark' ? 'Light' : 'Dark';
+}
+applyTheme(STATE.theme);
 
 const CATALOG = (BOOT && BOOT.catalog) || [];
 
@@ -847,22 +866,30 @@ function drawMiniChart(box, retEl, pts, ccy, unit, rangeKey) {
   const X = t => ml + (t - x0) / (x1 - x0) * (W - ml - mr);
   const Y = v => H - mb - (v - y0) / (y1 - y0) * (H - mb - mt);
 
+  const isDark = STATE.theme === 'dark';
+  const inkC = isDark ? '#f2f2f2' : '#000';
+  const paperC = isDark ? '#0e0e10' : '#fff';
+  const gridC = isDark ? '#232327' : '#e6e6e6';
+  const refC = isDark ? '#66666a' : '#9a9a9a';
+  const bandFill = isDark ? 'rgba(255,255,255,0.09)' : 'rgba(0,0,0,0.07)';
+  const lineC = isDark ? (last >= first ? '#34d369' : '#ff5a52') : '#000';
+
   tk.forEach(v => {
-    el('line', {x1: ml, x2: W - mr, y1: Y(v), y2: Y(v), stroke: v === y0 ? '#000' : '#e6e6e6'}, s);
+    el('line', {x1: ml, x2: W - mr, y1: Y(v), y2: Y(v), stroke: v === y0 ? inkC : gridC}, s);
     const t = el('text', {x: ml - 6, y: Y(v) + 4, 'text-anchor': 'end'}, s);
     t.textContent = fmtPrice(v, ccy, unit);
   });
 
   // Shaded selection band for two-date measurement
-  const band = el('rect', {y: mt, height: H - mb - mt, fill: 'rgba(0,0,0,0.07)', style: 'display:none'}, s);
+  const band = el('rect', {y: mt, height: H - mb - mt, fill: bandFill, style: 'display:none'}, s);
 
   // Reference baseline at start price
-  el('line', {x1: ml, x2: W - mr, y1: Y(first), y2: Y(first), stroke: '#9a9a9a', 'stroke-dasharray': '3 3'}, s);
+  el('line', {x1: ml, x2: W - mr, y1: Y(first), y2: Y(first), stroke: refC, 'stroke-dasharray': '3 3'}, s);
 
   const nx = Math.max(2, Math.min(5, Math.floor((W - ml - mr) / 85) + 1));
   for (let i = 0; i < nx; i++) {
     const t = x0 + (x1 - x0) * i / (nx - 1);
-    el('line', {x1: X(t), x2: X(t), y1: H - mb, y2: H - mb + 4, stroke: '#000'}, s);
+    el('line', {x1: X(t), x2: X(t), y1: H - mb, y2: H - mb + 4, stroke: inkC}, s);
     const lb = el('text', {x: X(t), y: H - 6, 'text-anchor': i === 0 ? 'start' : i === nx - 1 ? 'end' : 'middle'}, s);
     lb.textContent = isIntraday
       ? new Date(t).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})
@@ -870,16 +897,16 @@ function drawMiniChart(box, retEl, pts, ccy, unit, rangeKey) {
   }
 
   const dPath = pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join('');
-  el('path', {d: dPath, fill: 'none', stroke: '#000', 'stroke-width': 1.7, 'stroke-linejoin': 'round'}, s);
+  el('path', {d: dPath, fill: 'none', stroke: lineC, 'stroke-width': 1.8, 'stroke-linejoin': 'round'}, s);
 
   // Anchor (first pinned date) + Cursor (hover / second date)
   const gA = el('g', {style: 'display:none'}, s);
-  const vlA = el('line', {y1: mt, y2: H - mb, stroke: '#000', 'stroke-width': 1.2}, gA);
-  const dotA = el('circle', {r: 3.6, fill: '#000', stroke: '#fff', 'stroke-width': 1.2}, gA);
+  const vlA = el('line', {y1: mt, y2: H - mb, stroke: inkC, 'stroke-width': 1.2}, gA);
+  const dotA = el('circle', {r: 3.6, fill: inkC, stroke: paperC, 'stroke-width': 1.2}, gA);
 
   const gB = el('g', {style: 'display:none'}, s);
-  const vlB = el('line', {y1: mt, y2: H - mb, stroke: '#000', 'stroke-dasharray': '2 2'}, gB);
-  const dotB = el('circle', {r: 3.4, fill: '#fff', stroke: '#000', 'stroke-width': 1.6}, gB);
+  const vlB = el('line', {y1: mt, y2: H - mb, stroke: inkC, 'stroke-dasharray': '2 2'}, gB);
+  const dotB = el('circle', {r: 3.4, fill: paperC, stroke: inkC, 'stroke-width': 1.6}, gB);
 
   const tip = document.createElement('div');
   tip.className = 'tip';
@@ -1149,6 +1176,10 @@ function setTab(t) {
 $('tab-usd').addEventListener('click', () => setTab('usd'));
 $('tab-eur').addEventListener('click', () => setTab('eur'));
 $('btn-refresh').addEventListener('click', () => refreshLive());
+$('btn-theme').addEventListener('click', () => {
+  applyTheme(STATE.theme === 'dark' ? 'light' : 'dark');
+  if (STATE.openId) renderGroups();
+});
 
 renderAll();
 refreshLive();
