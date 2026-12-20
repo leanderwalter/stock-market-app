@@ -152,8 +152,10 @@ def write_pwa_assets():
         ("icon-512.png", 512),
         ("apple-touch-icon.png", 180),
     ]:
-        with open(os.path.join(DOCS, name), "wb") as f:
-            f.write(make_modern_icon_png(sz))
+        p = os.path.join(DOCS, name)
+        if not os.path.exists(p):
+            with open(p, "wb") as f:
+                f.write(make_modern_icon_png(sz))
 
     manifest = {
         "name": "Market Tracker",
@@ -173,7 +175,7 @@ def write_pwa_assets():
         json.dump(manifest, f, indent=2)
 
     sw = """// Network first so live quotes and fresh builds load immediately; cached copy when offline.
-const C = 'mkt-tracker-v9';
+const C = 'mkt-tracker-v10';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './app-icon-192.png', './app-icon-512.png', './app-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x))))); self.clients.claim(); });
