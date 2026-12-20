@@ -122,14 +122,22 @@ table.qt tr.row td:last-child{padding-right:0}
 .up{color:var(--up)}
 .dn{color:var(--dn)}
 .fl{color:var(--muted)}
+.ytd{font-size:.9rem}
 .mc{font-size:.88rem;color:var(--muted)}
+.mc-in{display:none;color:var(--muted)}
 
 /* Expandable Detail / Chart Row (On Click Only) */
 tr.detail td{padding:.75rem 0 1.05rem;border-bottom:1px solid var(--ink);background:var(--paper)}
 .det-box{padding:.15rem 0}
 .det-top{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;flex-wrap:wrap;margin-bottom:.4rem}
-.det-ret{font-size:.94rem}
-.det-ret small{color:var(--muted);margin-left:.35rem;font-size:.76rem}
+.det-ret{font-size:.94rem;display:flex;align-items:baseline;gap:.4rem;flex-wrap:wrap}
+.det-ret small{color:var(--muted);font-size:.76rem}
+.clr-btn{
+  font:.72rem/1 var(--serif);border:1px solid var(--ink);
+  background:#fff;color:#000;padding:.2rem .45rem;cursor:pointer;
+}
+.clr-btn:active{background:#000;color:#fff}
+.chart-hint{font-size:.7rem;color:var(--muted);margin-top:.2rem}
 .rng{display:flex;gap:.28rem;flex-wrap:wrap;margin-bottom:.45rem}
 .rng button{
   font:.76rem/1 var(--serif);border:1px solid var(--ink);
@@ -196,6 +204,7 @@ footer ul{padding-left:1.2em;margin:.35rem 0}
   table.qt tr.row td{padding:.52rem .25rem}
   .co{font-size:.92rem}
   .pr{font-size:.94rem}
+  .ytd{font-size:.86rem}
   .mc{font-size:.8rem}
   .det-meta{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tabbar{
@@ -210,6 +219,10 @@ footer ul{padding-left:1.2em;margin:.35rem 0}
   }
   .tabbar a b{font-weight:normal;font-size:.98rem;line-height:1}
   .tabbar a.on{text-decoration:underline solid;text-underline-offset:.22em}
+}
+@media(max-width:480px){
+  table.qt th.mc-col,table.qt td.mc-col{display:none}
+  .mc-in{display:inline}
 }
 </style>
 </head>
@@ -285,6 +298,7 @@ const STATE = {
   quotes: JSON.parse(JSON.stringify((BOOT && BOOT.snapshot && BOOT.snapshot.quotes) || {})),
   fx: Object.assign({}, (BOOT && BOOT.snapshot && BOOT.snapshot.fx) || {USD_EUR: 0.934, EUR_USD: 1.07, KRW_EUR: 0.000694}),
   krx: Object.assign({}, (BOOT && BOOT.snapshot && BOOT.snapshot.krx) || {}),
+  ytdBase: Object.assign({}, (BOOT && BOOT.snapshot && BOOT.snapshot.ytd_base) || {}),
   live: false,
   lastTime: (BOOT && BOOT.snapshot && BOOT.snapshot.fetched_utc) || null,
   openId: null,
@@ -705,7 +719,7 @@ function renderGroups() {
 
     const tbl = document.createElement('table');
     tbl.className = 'qt';
-    tbl.innerHTML = `<thead><tr><th>Instrument</th><th>Price</th><th>Day</th><th>Mkt Cap</th></tr></thead><tbody></tbody>`;
+    tbl.innerHTML = `<thead><tr><th>Instrument</th><th>Price</th><th>Day</th><th>YTD</th><th class="mc-col">Mkt Cap</th></tr></thead><tbody></tbody>`;
     const tb = tbl.querySelector('tbody');
 
     items.forEach((it, idx) => {
@@ -713,6 +727,10 @@ function renderGroups() {
       const q = STATE.quotes[spec.sym] || {};
       const mcap = getTabMcap(it, tab);
       const isOpen = STATE.openId === it.id;
+
+      // Live YTD % from Jan-1 baseline + current live price
+      const yBase = STATE.ytdBase[spec.sym];
+      const ytdPct = (yBase && q.price != null) ? ((q.price - yBase) / yBase * 100) : null;
 
       // US After-Hours / Pre-Market cleanly under the regular price
       let extPriceHtml = '';
@@ -735,11 +753,12 @@ function renderGroups() {
       tr.innerHTML = `
         <td>
           <div class="nm">${g.ranked ? `<span class="rk">#${idx + 1}</span>` : ''}<span class="co">${it.name}</span></div>
-          <span class="tk">${spec.disp} · ${spec.exch}${krxNote}</span>
+          <span class="tk">${spec.disp} · ${spec.exch}${krxNote}${mcap ? `<span class="mc-in"> · ${fmtCap(mcap, ccy)}</span>` : ''}</span>
         </td>
         <td class="pr">${fmtPrice(q.price, ccy, spec.unit)}${extPriceHtml}</td>
         <td class="chg ${clsChg(q.chg_pct)}">${fmtChg(q.chg_pct)}${q.chg != null ? `<small>${fmtAbs(q.chg, ccy, spec.unit)}</small>` : ''}</td>
-        <td class="mc">${fmtCap(mcap, ccy)}</td>
+        <td class="ytd ${clsChg(ytdPct)}">${fmtRet(ytdPct)}</td>
+        <td class="mc mc-col">${fmtCap(mcap, ccy)}</td>
       `;
       tr.addEventListener('click', () => {
         STATE.openId = (STATE.openId === it.id) ? null : it.id;
@@ -750,7 +769,7 @@ function renderGroups() {
       if (isOpen) {
         const dtr = document.createElement('tr');
         dtr.className = 'detail';
-        dtr.innerHTML = `<td colspan="4"><div class="det-box" id="det-${it.id}"></div></td>`;
+        dtr.innerHTML = `<td colspan="5"><div class="det-box" id="det-${it.id}"></div></td>`;
         tb.appendChild(dtr);
         requestAnimationFrame(() => mountDetail(it, dtr.querySelector('.det-box')));
       }
@@ -787,12 +806,18 @@ function drawMiniChart(box, retEl, pts, ccy, unit, rangeKey) {
   }
 
   const first = pts[0][1], last = pts[pts.length - 1][1];
-  const setHeader = (v, ts) => {
+  const isIntraday = rangeKey === '1D';
+  const showYear = rangeKey === '3Y' || rangeKey === '5Y';
+  const fmtDt = t => isIntraday
+    ? new Date(t).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})
+    : new Date(t).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'});
+
+  const setHeaderSingle = (v, ts) => {
     const d = v - first, p = first ? (d / first * 100) : 0;
-    const dt = ts ? new Date(ts).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'}) : rangeKey;
+    const dt = ts ? fmtDt(ts) : rangeKey;
     retEl.innerHTML = `<span class="${clsChg(p)}">${fmtAbs(d, ccy, unit)} (${fmtChg(p)})</span><small>${dt}</small>`;
   };
-  setHeader(last, null);
+  setHeaderSingle(last, null);
 
   const W = Math.max(280, Math.round(box.clientWidth || 560));
   const H = W < 520 ? 180 : 205;
@@ -817,12 +842,13 @@ function drawMiniChart(box, retEl, pts, ccy, unit, rangeKey) {
     t.textContent = fmtPrice(v, ccy, unit);
   });
 
+  // Shaded selection band for two-date measurement
+  const band = el('rect', {y: mt, height: H - mb - mt, fill: 'rgba(0,0,0,0.07)', style: 'display:none'}, s);
+
   // Reference baseline at start price
   el('line', {x1: ml, x2: W - mr, y1: Y(first), y2: Y(first), stroke: '#9a9a9a', 'stroke-dasharray': '3 3'}, s);
 
   const nx = Math.max(2, Math.min(5, Math.floor((W - ml - mr) / 85) + 1));
-  const isIntraday = rangeKey === '1D';
-  const showYear = rangeKey === '3Y' || rangeKey === '5Y';
   for (let i = 0; i < nx; i++) {
     const t = x0 + (x1 - x0) * i / (nx - 1);
     el('line', {x1: X(t), x2: X(t), y1: H - mb, y2: H - mb + 4, stroke: '#000'}, s);
@@ -835,46 +861,165 @@ function drawMiniChart(box, retEl, pts, ccy, unit, rangeKey) {
   const dPath = pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join('');
   el('path', {d: dPath, fill: 'none', stroke: '#000', 'stroke-width': 1.7, 'stroke-linejoin': 'round'}, s);
 
-  // Interactive hover / touch cursor
-  const g = el('g', {style: 'display:none'}, s);
-  const vl = el('line', {y1: mt, y2: H - mb, stroke: '#000', 'stroke-dasharray': '2 2'}, g);
-  const dot = el('circle', {r: 3.2, fill: '#fff', stroke: '#000', 'stroke-width': 1.5}, g);
+  // Anchor (first pinned date) + Cursor (hover / second date)
+  const gA = el('g', {style: 'display:none'}, s);
+  const vlA = el('line', {y1: mt, y2: H - mb, stroke: '#000', 'stroke-width': 1.2}, gA);
+  const dotA = el('circle', {r: 3.6, fill: '#000', stroke: '#fff', 'stroke-width': 1.2}, gA);
+
+  const gB = el('g', {style: 'display:none'}, s);
+  const vlB = el('line', {y1: mt, y2: H - mb, stroke: '#000', 'stroke-dasharray': '2 2'}, gB);
+  const dotB = el('circle', {r: 3.4, fill: '#fff', stroke: '#000', 'stroke-width': 1.6}, gB);
+
   const tip = document.createElement('div');
   tip.className = 'tip';
   tip.hidden = true;
   box.appendChild(tip);
 
-  const ov = el('rect', {x: ml, y: 0, width: W - ml - mr, height: H - mb, fill: 'transparent'}, s);
-  const mv = e => {
+  const hint = document.createElement('div');
+  hint.className = 'chart-hint';
+  hint.textContent = 'Tip: tap or click two dates to measure return between them.';
+  box.appendChild(hint);
+
+  let idxA = null;      // pinned first date index
+  let idxB = null;      // pinned second date index (locked)
+  let dragging = false; // pointer-down drag to measure in one gesture
+  let downIdx = null;
+
+  const nearestIdx = clientX => {
     const r = s.getBoundingClientRect();
-    const px = (e.clientX - r.left) * W / r.width;
+    const px = (clientX - r.left) * W / r.width;
     let bi = 0, bd = 1e18;
     for (let i = 0; i < pts.length; i++) {
       const dist = Math.abs(X(pts[i][0]) - px);
       if (dist < bd) { bd = dist; bi = i; }
     }
+    return {bi, r};
+  };
+
+  const resetMeasure = () => {
+    idxA = null; idxB = null; dragging = false;
+    gA.style.display = 'none';
+    gB.style.display = 'none';
+    band.style.display = 'none';
+    tip.hidden = true;
+    hint.textContent = 'Tip: tap or click two dates to measure return between them.';
+    setHeaderSingle(last, null);
+  };
+
+  const renderRange = (a, b, rect) => {
+    const loI = Math.min(a, b), hiI = Math.max(a, b);
+    const [t1, v1] = pts[loI], [t2, v2] = pts[hiI];
+    const xA = X(t1), xB = X(t2);
+    gA.style.display = '';
+    vlA.setAttribute('x1', xA); vlA.setAttribute('x2', xA);
+    dotA.setAttribute('cx', xA); dotA.setAttribute('cy', Y(v1));
+
+    gB.style.display = '';
+    vlB.setAttribute('x1', xB); vlB.setAttribute('x2', xB);
+    dotB.setAttribute('cx', xB); dotB.setAttribute('cy', Y(v2));
+
+    band.style.display = '';
+    band.setAttribute('x', Math.min(xA, xB));
+    band.setAttribute('width', Math.max(1, Math.abs(xB - xA)));
+
+    const d = v2 - v1, pct = v1 ? (d / v1 * 100) : 0;
+    retEl.innerHTML = `<span class="${clsChg(pct)}">${fmtAbs(d, ccy, unit)} (${fmtChg(pct)})</span><small>${fmtDt(t1)} → ${fmtDt(t2)}</small><button type="button" class="clr-btn">× Reset</button>`;
+    retEl.querySelector('.clr-btn').addEventListener('click', e => { e.stopPropagation(); resetMeasure(); });
+
+    if (rect) {
+      tip.innerHTML = `<b>${fmtDt(t1)} → ${fmtDt(t2)}</b><br>${fmtPrice(v1, ccy, unit)} → ${fmtPrice(v2, ccy, unit)}<br><span class="${clsChg(pct)}">${fmtAbs(d, ccy, unit)} (${fmtChg(pct)})</span>`;
+      tip.hidden = false;
+      const midX = ((xA + xB) / 2) * rect.width / W;
+      const tw = tip.offsetWidth;
+      let L = midX - tw / 2;
+      L = Math.max(0, Math.min(rect.width - tw, L));
+      tip.style.left = L + 'px';
+    }
+    hint.textContent = idxB != null ? 'Range locked · tap chart or Reset to clear.' : 'Tap/click a second date to lock range.';
+  };
+
+  const renderAnchorOnly = (a, rect) => {
+    const [t1, v1] = pts[a];
+    const xA = X(t1);
+    gA.style.display = '';
+    vlA.setAttribute('x1', xA); vlA.setAttribute('x2', xA);
+    dotA.setAttribute('cx', xA); dotA.setAttribute('cy', Y(v1));
+    gB.style.display = 'none';
+    band.style.display = 'none';
+    retEl.innerHTML = `<span>${fmtPrice(v1, ccy, unit)}</span><small>From ${fmtDt(t1)} · pick 2nd date</small><button type="button" class="clr-btn">× Reset</button>`;
+    retEl.querySelector('.clr-btn').addEventListener('click', e => { e.stopPropagation(); resetMeasure(); });
+    if (rect) {
+      tip.innerHTML = `<b>Start: ${fmtDt(t1)}</b><br>${fmtPrice(v1, ccy, unit)}`;
+      tip.hidden = false;
+      const sx = xA * rect.width / W, tw = tip.offsetWidth;
+      let L = sx + 10; if (L + tw > rect.width) L = sx - tw - 10;
+      tip.style.left = Math.max(0, L) + 'px';
+    }
+    hint.textContent = 'Start date set · tap or drag to a second date.';
+  };
+
+  const ov = el('rect', {x: ml, y: 0, width: W - ml - mr, height: H - mb, fill: 'transparent', style: 'cursor:crosshair;touch-action:none'}, s);
+
+  ov.addEventListener('pointerdown', e => {
+    e.stopPropagation();
+    const {bi, r} = nearestIdx(e.clientX);
+    downIdx = bi;
+    if (idxA === null) {
+      idxA = bi; idxB = null; dragging = true;
+      renderAnchorOnly(idxA, r);
+    } else if (idxB === null) {
+      if (bi === idxA) { dragging = true; }
+      else { idxB = bi; dragging = false; renderRange(idxA, idxB, r); }
+    } else {
+      // 3rd tap starts a fresh anchor at the new point
+      idxA = bi; idxB = null; dragging = true;
+      renderAnchorOnly(idxA, r);
+    }
+  });
+
+  ov.addEventListener('pointermove', e => {
+    const {bi, r} = nearestIdx(e.clientX);
+    if (dragging && idxA !== null) {
+      if (bi !== idxA) renderRange(idxA, bi, r);
+      else renderAnchorOnly(idxA, r);
+      return;
+    }
+    if (idxA !== null && idxB === null) {
+      if (bi !== idxA) renderRange(idxA, bi, r);
+      else renderAnchorOnly(idxA, r);
+      return;
+    }
+    if (idxA !== null && idxB !== null) return; // locked range stays visible
+    // Normal single-point hover
     const [t, v] = pts[bi];
     const pct = first ? ((v - first) / first * 100) : null;
-    g.style.display = '';
-    vl.setAttribute('x1', X(t)); vl.setAttribute('x2', X(t));
-    dot.setAttribute('cx', X(t)); dot.setAttribute('cy', Y(v));
-    setHeader(v, t);
-    const dtStr = isIntraday
-      ? new Date(t).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})
-      : new Date(t).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'});
-    tip.innerHTML = `<b>${dtStr}</b><br>${fmtPrice(v, ccy, unit)} <span class="${clsChg(pct)}">${fmtChg(pct)}</span>`;
+    gB.style.display = '';
+    vlB.setAttribute('x1', X(t)); vlB.setAttribute('x2', X(t));
+    dotB.setAttribute('cx', X(t)); dotB.setAttribute('cy', Y(v));
+    setHeaderSingle(v, t);
+    tip.innerHTML = `<b>${fmtDt(t)}</b><br>${fmtPrice(v, ccy, unit)} <span class="${clsChg(pct)}">${fmtChg(pct)}</span>`;
     tip.hidden = false;
     const sx = X(t) * r.width / W, tw = tip.offsetWidth;
     let L = sx + 10; if (L + tw > r.width) L = sx - tw - 10;
     tip.style.left = Math.max(0, L) + 'px';
-  };
-  ov.addEventListener('pointermove', mv);
-  ov.addEventListener('pointerdown', mv);
+  });
+
+  ov.addEventListener('pointerup', e => {
+    if (!dragging) return;
+    dragging = false;
+    const {bi, r} = nearestIdx(e.clientX);
+    if (idxA !== null && bi !== downIdx && bi !== idxA) {
+      idxB = bi;
+      renderRange(idxA, idxB, r);
+    }
+  });
+
   ov.addEventListener('pointerleave', e => {
-    if (e.pointerType === 'mouse') {
-      g.style.display = 'none';
+    if (dragging) dragging = false;
+    if (e.pointerType === 'mouse' && idxA === null) {
+      gB.style.display = 'none';
       tip.hidden = true;
-      setHeader(last, null);
+      setHeaderSingle(last, null);
     }
   });
 }

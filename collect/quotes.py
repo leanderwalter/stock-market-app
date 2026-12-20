@@ -6,6 +6,7 @@ Uses only public, keyless endpoints:
 - Frankfurter (ECB FX rates: USD->EUR, KRW->EUR, KRW->USD)
 - Yahoo Finance v8 chart (Korea Exchange KRW reference for SK Hynix & Samsung)
 """
+import concurrent.futures
 import datetime
 import json
 import os
@@ -294,6 +295,69 @@ def fetch_krx_refs(prev_krx=None):
     return out
 
 
+def fetch_ytd_base_one(sym, is_crypto=False):
+    """Return closing price at start of current UTC year (last bar <= Jan 1), or None if IPO'd later."""
+    yr = datetime.datetime.now(datetime.timezone.utc).year
+    jan1_ms = int(datetime.datetime(yr, 1, 1, tzinfo=datetime.timezone.utc).timestamp() * 1000)
+    max_gap_ms = 14 * 86400 * 1000
+    try:
+        if is_crypto:
+            pair_map = {"BTC-USD": "XXBTZUSD", "BTC-EUR": "XXBTZEUR", "ETH-USD": "XETHZUSD", "ETH-EUR": "XETHZEUR"}
+            pair = pair_map.get(sym)
+            if not pair:
+                return None
+            d = get_json(f"https://api.kraken.com/0/public/OHLC?pair={pair}&interval=1440", timeout=10)
+            rows = d.get("result", {}).get(pair, [])
+            pts = sorted((int(r[0]) * 1000, float(r[4])) for r in rows if r[4] is not None)
+        else:
+            url = f"https://ts-api.cnbc.com/harmony/app/charts/1Y.json?symbol={urllib.parse.quote(sym)}"
+            d = get_json(url, timeout=10)
+            bars = d.get("barData", {}).get("priceBars", [])
+            pts = sorted(
+                (int(b["tradeTimeinMills"]), float(b["close"]))
+                for b in bars
+                if b.get("tradeTimeinMills") and b.get("close") is not None
+            )
+        if len(pts) < 2 or pts[0][0] > jan1_ms + max_gap_ms:
+            return None
+        base = pts[0][1]
+        for ts, val in pts:
+            if ts <= jan1_ms:
+                base = val
+            else:
+                break
+        return base
+    except Exception:
+        return None
+
+
+def fetch_ytd_bases(prev_ytd=None):
+    out = dict(prev_ytd or {})
+    yr = str(datetime.datetime.now(datetime.timezone.utc).year)
+    if out.get("_year") != yr:
+        out = {"_year": yr}
+    jobs = []
+    seen = set()
+    for it in CATALOG:
+        is_c = it.get("kind") == "crypto"
+        for tab in ("usd", "eur"):
+            sym = it[tab]["sym"]
+            if sym not in seen:
+                seen.add(sym)
+                if sym not in out or out[sym] is None:
+                    jobs.append((sym, is_c))
+    if not jobs:
+        return out
+    with concurrent.futures.ThreadPoolExecutor(max_workers=12) as ex:
+        futs = {ex.submit(fetch_ytd_base_one, sym, is_c): sym for sym, is_c in jobs}
+        for f in concurrent.futures.as_completed(futs):
+            sym = futs[f]
+            val = f.result()
+            if val is not None:
+                out[sym] = val
+    return out
+
+
 def main():
     os.makedirs(DATA, exist_ok=True)
     path = os.path.join(DATA, "snapshot.json")
@@ -310,6 +374,7 @@ def main():
     quotes.update(fetch_crypto())
     fx = fetch_fx()
     krx = fetch_krx_refs(prev_snap.get("krx"))
+    ytd_base = fetch_ytd_bases(prev_snap.get("ytd_base"))
 
     # Compute Samsung Electronics market cap from LSE USD GDR if missing
     if "SMSN-GB" in quotes and not quotes["SMSN-GB"].get("mcap") and quotes["SMSN-GB"].get("price"):
@@ -319,11 +384,12 @@ def main():
         "fetched_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "fx": fx,
         "krx": krx,
+        "ytd_base": ytd_base,
         "quotes": quotes,
     }
     with open(path, "w", encoding="utf-8") as f:
         json.dump(snap, f, indent=2)
-    print(f"Saved {path}: {len(quotes)} quotes, {len(krx)} KRX refs, USD/EUR={fx.get('USD_EUR')}")
+    print(f"Saved {path}: {len(quotes)} quotes, {len(krx)} KRX refs, {len(ytd_base)-1} YTD bases, USD/EUR={fx.get('USD_EUR')}")
 
 
 if __name__ == "__main__":
