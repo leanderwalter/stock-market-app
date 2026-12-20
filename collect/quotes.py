@@ -406,7 +406,7 @@ def fetch_ath_one(sym, is_crypto=False):
                     if best_p is None or hi > best_p:
                         best_p, best_ms = hi, ts
         else:
-            for rng in ("ALL", "5Y", "1Y"):
+            for rng in ("1Y", "5Y", "ALL"):
                 try:
                     url = f"https://ts-api.cnbc.com/harmony/app/charts/{rng}.json?symbol={urllib.parse.quote(sym)}"
                     d = get_json(url, timeout=10)
