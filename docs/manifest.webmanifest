@@ -1,12 +1,12 @@
 {
   "name": "Market Tape",
-  "short_name": "Stocks",
+  "short_name": "Market Tape",
   "description": "Live stock market monitor in USD and EUR: Mag 7, Neoclouds, Top 10 Semiconductors, Indexes, Crypto, AI & Consumer.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "icons": [
     {
       "src": "icon-192.png",

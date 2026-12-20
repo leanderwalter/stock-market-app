@@ -61,13 +61,13 @@ def write_pwa_assets():
 
     manifest = {
         "name": "Market Tape",
-        "short_name": "Stocks",
+        "short_name": "Market Tape",
         "description": "Live stock market monitor in USD and EUR: Mag 7, Neoclouds, Top 10 Semiconductors, Indexes, Crypto, AI & Consumer.",
         "start_url": "./",
         "scope": "./",
         "display": "standalone",
-        "background_color": "#000000",
-        "theme_color": "#000000",
+        "background_color": "#ffffff",
+        "theme_color": "#ffffff",
         "icons": [
             {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
             {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},
@@ -77,7 +77,7 @@ def write_pwa_assets():
         json.dump(manifest, f, indent=2)
 
     sw = """// Network first so live quotes and fresh builds load immediately; cached copy when offline.
-const C = 'mkt-tape-v2';
+const C = 'mkt-tape-v3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x))))); self.clients.claim(); });
