@@ -144,30 +144,37 @@ def write_pwa_assets():
     os.makedirs(DOCS, exist_ok=True)
     with open(os.path.join(DOCS, "icon.svg"), "w", encoding="utf-8") as f:
         f.write(ICON_SVG)
-    for name, sz in [("icon-192.png", 192), ("icon-512.png", 512), ("apple-touch-icon.png", 180)]:
+    for name, sz in [
+        ("app-icon-192.png", 192),
+        ("app-icon-512.png", 512),
+        ("app-touch-icon.png", 180),
+        ("icon-192.png", 192),
+        ("icon-512.png", 512),
+        ("apple-touch-icon.png", 180),
+    ]:
         with open(os.path.join(DOCS, name), "wb") as f:
             f.write(make_modern_icon_png(sz))
 
     manifest = {
-        "name": "Market Tape",
-        "short_name": "Market Tape",
-        "description": "Live stock market monitor in USD and EUR: Mag 7, Neoclouds, Top 10 Semiconductors, Indexes, Crypto, AI & Consumer.",
+        "name": "Market Tracker",
+        "short_name": "Market Tracker",
+        "description": "Live stock market tracker in USD and EUR: Mag 7, Neoclouds, Top 10 Semiconductors, Indexes, Crypto, AI & Consumer.",
         "start_url": "./",
         "scope": "./",
         "display": "standalone",
         "background_color": "#ffffff",
         "theme_color": "#ffffff",
         "icons": [
-            {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
-            {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},
+            {"src": "app-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+            {"src": "app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},
         ],
     }
     with open(os.path.join(DOCS, "manifest.webmanifest"), "w", encoding="utf-8") as f:
         json.dump(manifest, f, indent=2)
 
     sw = """// Network first so live quotes and fresh builds load immediately; cached copy when offline.
-const C = 'mkt-tape-v8';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const C = 'mkt-tracker-v9';
+const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './app-icon-192.png', './app-icon-512.png', './app-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {

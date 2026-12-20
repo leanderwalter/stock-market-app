@@ -1,4 +1,4 @@
-# Market Tape
+# Market Tracker
 
 Mobile-first stock market web app / PWA showing live USD and EUR quotes across six curated groups:
 
