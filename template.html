@@ -214,8 +214,7 @@ footer ul{padding-left:1.2em;margin:.35rem 0}
   .tk{font-size:.7rem;margin-top:.12rem}
   .pr{font-size:.92rem}
   .chg,.ytd{font-size:.86rem}
-  table.qt th.mc-col,table.qt td.mc-col,table.qt th.ath-col,table.qt td.ath-col{display:none}
-  .mc-in{display:block}
+  table.qt th.mc-col,table.qt td.mc-col{display:none}
   .det-meta{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tabbar{
     display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;
@@ -751,7 +750,7 @@ function renderGroups() {
 
     const tbl = document.createElement('table');
     tbl.className = 'qt';
-    tbl.innerHTML = `<thead><tr><th>Instrument</th><th>Price</th><th>Day</th><th>WTD</th><th>YTD</th><th class="ath-col">ATH</th><th class="mc-col">Cap</th></tr></thead><tbody></tbody>`;
+    tbl.innerHTML = `<thead><tr><th>Instrument</th><th>Price</th><th>Day</th><th>WTD</th><th>YTD</th><th class="mc-col">Cap</th></tr></thead><tbody></tbody>`;
     const tb = tbl.querySelector('tbody');
 
     items.forEach((it, idx) => {
@@ -767,7 +766,7 @@ function renderGroups() {
       const ytdPct = (yBase && q.price != null) ? ((q.price - yBase) / yBase * 100) : null;
       const athInfo = getAthInfo(spec.sym, q);
 
-      const mobAth = athInfo.pct != null ? `<span class="tk mc-in">ATH <span class="${clsAth(athInfo)}">${fmtAth(athInfo)}</span></span>` : '';
+      const athSub = athInfo.pct != null ? `<span class="tk">ATH <span class="${clsAth(athInfo)}">${fmtAth(athInfo)}</span></span>` : '';
 
       const tr = document.createElement('tr');
       tr.className = 'row' + (isOpen ? ' open' : '');
@@ -775,13 +774,12 @@ function renderGroups() {
       tr.innerHTML = `
         <td>
           <div class="nm">${g.ranked ? `<span class="rk">${idx + 1}</span>` : ''}<span class="co">${it.name}</span></div>
-          ${mobAth}
+          ${athSub}
         </td>
         <td class="pr">${fmtPrice(q.price, ccy, spec.unit)}</td>
         <td class="chg ${clsChg(q.chg_pct)}">${fmtRet(q.chg_pct)}</td>
         <td class="ytd ${clsChg(wtdPct)}">${fmtRet(wtdPct)}</td>
         <td class="ytd ${clsChg(ytdPct)}">${fmtRet(ytdPct)}</td>
-        <td class="ytd ath-col ${clsAth(athInfo)}">${fmtAth(athInfo)}</td>
         <td class="mc mc-col">${fmtCap(mcap, ccy)}</td>
       `;
       tr.addEventListener('click', () => {
@@ -793,7 +791,7 @@ function renderGroups() {
       if (isOpen) {
         const dtr = document.createElement('tr');
         dtr.className = 'detail';
-        dtr.innerHTML = `<td colspan="7"><div class="det-box" id="det-${it.id}"></div></td>`;
+        dtr.innerHTML = `<td colspan="6"><div class="det-box" id="det-${it.id}"></div></td>`;
         tb.appendChild(dtr);
         requestAnimationFrame(() => mountDetail(it, dtr.querySelector('.det-box')));
       }
