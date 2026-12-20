@@ -1,266 +1,375 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#000000" id="meta-theme">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Market Tape">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Stocks">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Market Tape — Live USD &amp; EUR Equities</title>
+<title>Stocks — Live USD &amp; EUR Market Tape</title>
 <style>
 :root{
+  color-scheme:dark;
+  --bg:#000000;
+  --card:#1c1c1e;
+  --card2:#2c2c2e;
+  --card-hover:#252528;
+  --sep:rgba(255,255,255,.10);
+  --ink:#ffffff;
+  --muted:#8e8e93;
+  --faint:#636366;
+  --up:#30d158;
+  --up-bg:rgba(48,209,88,.18);
+  --up-pill:#28cd41;
+  --dn:#ff453a;
+  --dn-bg:rgba(255,69,58,.18);
+  --dn-pill:#ff3b30;
+  --pill-ink:#ffffff;
+  --accent:#0a84ff;
+  --glass:rgba(12,12,14,.84);
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",system-ui,sans-serif;
+}
+html[data-theme="light"]{
   color-scheme:light;
-  --paper:#fff;--ink:#000;--muted:#606060;--faint:#9a9a9a;
-  --rule:#bbb;--hair:#e6e6e6;--wash:#f7f7f7;
-  --up:#116633;--dn:#a61c1c;
-  --serif:"Times New Roman",Times,serif;
+  --bg:#f2f2f7;
+  --card:#ffffff;
+  --card2:#e5e5ea;
+  --card-hover:#f7f7fa;
+  --sep:rgba(0,0,0,.08);
+  --ink:#000000;
+  --muted:#6c6c70;
+  --faint:#8e8e93;
+  --up:#1e8e3e;
+  --up-bg:rgba(30,142,62,.12);
+  --up-pill:#28a745;
+  --dn:#d93025;
+  --dn-bg:rgba(217,48,37,.12);
+  --dn-pill:#e53935;
+  --pill-ink:#ffffff;
+  --accent:#007aff;
+  --glass:rgba(242,242,247,.88);
 }
+
 *,*::before,*::after{box-sizing:border-box}
-html{font-size:100%;-webkit-text-size-adjust:100%;scroll-padding-top:4.5rem}
+html{font-size:100%;-webkit-text-size-adjust:100%;scroll-padding-top:4.8rem}
 body{
-  margin:0 auto;max-width:1180px;
-  padding:1rem 1.25rem 3.5rem;
-  background:var(--paper);color:var(--ink);
-  font:1.0625rem/1.3 var(--serif);
-  text-underline-offset:.22em;
+  margin:0 auto;max-width:980px;
+  padding:calc(.85rem + env(safe-area-inset-top)) calc(1rem + env(safe-area-inset-right)) calc(5rem + env(safe-area-inset-bottom)) calc(1rem + env(safe-area-inset-left));
+  background:var(--bg);color:var(--ink);
+  font:400 1rem/1.35 var(--sans);
   font-variant-numeric:tabular-nums;
+  -webkit-font-smoothing:antialiased;
 }
-h1,h2,h3{font:inherit;margin:0}
-p{margin:0}
-a{color:inherit;text-decoration:underline dotted}
+h1,h2,h3,p{margin:0}
+a{color:var(--accent);text-decoration:none}
 
-/* Masthead */
-.mast{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem;padding-bottom:.48rem;border-bottom:1px solid var(--rule)}
-.mast h1{font:normal 2rem/1 var(--serif);letter-spacing:-.035em;text-transform:uppercase;white-space:nowrap}
-.mast nav{display:flex;gap:1.1em;font-size:.82rem;flex-wrap:wrap}
+/* Apple Stocks Masthead */
+.mast{display:flex;justify-content:space-between;align-items:flex-end;gap:.75rem;margin-bottom:.75rem}
+.mast-title h1{font-size:2rem;font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.mast-date{font-size:1.15rem;font-weight:700;color:var(--muted);letter-spacing:-.02em;margin-top:.06rem}
+.mast-nav{display:flex;gap:.95rem;font-size:.82rem;font-weight:500;flex-wrap:wrap;padding-bottom:.15rem}
+.mast-nav a{color:var(--muted)}
+.mast-nav a:hover{color:var(--ink)}
 
-/* Sticky Currency + Live Control Bar */
+/* Sticky Control Bar */
 .ctrl{
-  position:sticky;top:0;z-index:20;
-  background:rgba(255,255,255,.97);
-  backdrop-filter:blur(4px);
-  display:flex;align-items:center;justify-content:space-between;gap:.6rem 1rem;
-  padding:.5rem 0;border-bottom:1px solid var(--ink);flex-wrap:wrap;
+  position:sticky;top:0;z-index:25;
+  background:var(--glass);
+  backdrop-filter:saturate(180%) blur(18px);
+  -webkit-backdrop-filter:saturate(180%) blur(18px);
+  display:flex;align-items:center;justify-content:space-between;gap:.6rem;
+  padding:.55rem 0;margin-bottom:.75rem;
+  border-bottom:1px solid var(--sep);
+  flex-wrap:wrap;
 }
-.tabs{display:inline-flex;border:1px solid var(--ink)}
-.tabs button{
-  font:normal .86rem/1 var(--serif);letter-spacing:.03em;
-  border:0;background:#fff;color:#000;
-  padding:.48rem .9rem;min-height:36px;cursor:pointer;
+.seg{
+  display:inline-flex;background:var(--card2);padding:3px;border-radius:10px;
 }
-.tabs button+button{border-left:1px solid var(--ink)}
-.tabs button.on{background:#000;color:#fff}
+.seg button{
+  font:600 .84rem/1 var(--sans);border:0;background:transparent;color:var(--muted);
+  padding:.46rem .88rem;border-radius:8px;cursor:pointer;transition:all .15s;
+}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.28)}
 
-.status-wrap{display:flex;align-items:center;gap:.65rem;font-size:.78rem;color:var(--muted);flex-wrap:wrap}
-.live{
-  display:inline-flex;align-items:center;gap:.44em;
-  padding:.32em .6em;background:var(--ink);color:var(--paper);
-  font:normal .76rem/1 var(--serif);letter-spacing:.08em;
+.ctrl-r{display:flex;align-items:center;gap:.45rem;font-size:.76rem;color:var(--muted)}
+.live-pill{
+  display:inline-flex;align-items:center;gap:.38rem;
+  padding:.3rem .58rem;border-radius:999px;
+  background:var(--card);border:1px solid var(--sep);
+  font-weight:600;font-size:.72rem;color:var(--ink);
 }
-.live::before{
-  content:'';width:.6em;height:.6em;border-radius:50%;
-  box-shadow:inset 0 0 0 1px currentColor;background:currentColor;
-  animation:pulse 2.4s ease-in-out infinite;
+.dot{width:7px;height:7px;border-radius:50%;background:var(--up);box-shadow:0 0 6px var(--up)}
+.dot.snap{background:var(--muted);box-shadow:none}
+.icon-btn{
+  font:600 .78rem/1 var(--sans);
+  border:1px solid var(--sep);background:var(--card);color:var(--ink);
+  padding:.36rem .62rem;border-radius:9px;min-height:30px;cursor:pointer;
 }
-.live.snap{background:#fff;color:var(--ink);border:1px solid var(--ink)}
-.live.snap::before{animation:none;background:transparent}
-@keyframes pulse{0%,10%,90%,100%{background-color:currentColor}45%,55%{background-color:transparent}}
+.icon-btn:active{opacity:.7}
+.icon-btn[disabled]{opacity:.5;cursor:wait}
 
-.ref-btn{
-  font:normal .78rem/1 var(--serif);
-  border:1px solid var(--ink);background:#fff;color:#000;
-  padding:.36rem .65rem;min-height:30px;cursor:pointer;
+/* Top Market Summary Strip */
+.strip{
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.55rem;
+  list-style:none;margin:0 0 1.4rem;padding:0;
 }
-.ref-btn:active{background:#000;color:#fff}
-.ref-btn[disabled]{opacity:.55;cursor:wait}
-
-/* Overview Tiles */
-section{margin-top:2rem}
-#overview{margin-top:1.15rem}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem 1.2rem;list-style:none;margin:0;padding:0}
-.tile{border-top:1px solid var(--rule);padding-top:.38rem;min-width:0}
-.tile h3{font-size:.82rem;color:var(--muted);line-height:1.15}
-.tile .reading{font-size:1.75rem;letter-spacing:-.02em;line-height:1.08;margin-top:.16rem}
-.tile .sub{font-size:.76rem;color:var(--muted);margin-top:.16rem}
-
-/* Section Headers */
-.sec-head{border-bottom:1px solid var(--ink);padding-bottom:.28rem;margin-bottom:.35rem;display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;flex-wrap:wrap}
-.sec-head h2{font-size:1.42rem;letter-spacing:-.02em}
-.sec-head p{font-size:.78rem;color:var(--muted)}
-
-/* Quote Tables */
-table.qt{border-collapse:collapse;width:100%;font-size:.94rem}
-table.qt th{
-  font-weight:normal;font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;
-  text-align:right;padding:.35rem .4rem;border-bottom:1px solid var(--rule);white-space:nowrap;
+.stile{
+  background:var(--card);border-radius:12px;padding:.62rem .7rem;min-width:0;
+  border:1px solid var(--sep);
 }
-table.qt th:first-child{text-align:left;padding-left:0}
-table.qt th:last-child{padding-right:0}
-table.qt tr.row{cursor:pointer;transition:background .1s}
-table.qt tr.row:hover{background:var(--wash)}
-table.qt tr.row.open{background:var(--wash)}
-table.qt tr.row td{
-  padding:.58rem .4rem;border-bottom:1px solid var(--hair);
-  text-align:right;vertical-align:middle;white-space:nowrap;
-}
-table.qt tr.row td:first-child{text-align:left;padding-left:0;white-space:normal}
-table.qt tr.row td:last-child{padding-right:0}
+.stile h3{font-size:.7rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stile .val{font-size:1.05rem;font-weight:700;letter-spacing:-.02em;margin-top:.16rem}
+.stile .sub{font-size:.72rem;font-weight:600;margin-top:.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-.nm{display:flex;align-items:baseline;gap:.38rem;line-height:1.2}
-.rk{font-size:.76rem;color:var(--muted);min-width:1.45em;display:inline-block}
-.co{font-size:.98rem}
-.tk{display:block;font-size:.74rem;color:var(--muted);margin-top:.08rem}
-.tk .ext{margin-left:.35rem;color:var(--ink)}
-.pr{font-size:1.02rem}
-.pr small{display:block;font-size:.7rem;color:var(--muted)}
-.chg{font-size:.92rem}
-.chg small{display:block;font-size:.7rem;color:var(--muted)}
+/* Group Sections */
+section.grp{margin-top:1.35rem}
+.grp-head{
+  display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;
+  padding:0 .25rem .42rem;
+}
+.grp-head h2{font-size:1.12rem;font-weight:700;letter-spacing:-.015em}
+.grp-head p{font-size:.75rem;color:var(--muted)}
+
+.card{
+  background:var(--card);border-radius:14px;overflow:hidden;
+  border:1px solid var(--sep);
+}
+
+/* Stock Rows (Apple Stocks rhythm) */
+.row{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;gap:.75rem;
+  padding:.72rem .9rem;
+  border-bottom:1px solid var(--sep);
+  cursor:pointer;transition:background .12s;
+}
+.row:last-child{border-bottom:0}
+.row:hover{background:var(--card-hover)}
+.row.open{background:var(--card-hover)}
+
+.row-l{min-width:0}
+.sym-line{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.rk{
+  font-size:.68rem;font-weight:700;color:var(--muted);
+  background:var(--card2);padding:.1rem .36rem;border-radius:5px;
+}
+.sym{font-size:1.02rem;font-weight:700;letter-spacing:-.01em}
+.exch{font-size:.68rem;font-weight:500;color:var(--muted)}
+.name-line{
+  font-size:.78rem;color:var(--muted);margin-top:.12rem;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.name-line .mcap{color:var(--faint)}
+
+.row-r{display:flex;flex-direction:column;align-items:flex-end;gap:.18rem}
+.price-line{display:flex;align-items:center;gap:.55rem}
+.price{font-size:1.04rem;font-weight:600;letter-spacing:-.015em}
+.pill{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:68px;padding:.24rem .46rem;border-radius:7px;
+  font-size:.8rem;font-weight:700;color:var(--pill-ink);
+  background:var(--faint);letter-spacing:-.01em;
+}
+.pill.up{background:var(--up-pill)}
+.pill.dn{background:var(--dn-pill)}
+
+.ext-line{font-size:.7rem;font-weight:500;color:var(--muted)}
+.ext-line .up{color:var(--up)}
+.ext-line .dn{color:var(--dn)}
 .up{color:var(--up)}
 .dn{color:var(--dn)}
 .fl{color:var(--muted)}
-.mc{font-size:.88rem;color:var(--muted)}
 
-/* Expandable Detail / Chart Row */
-tr.detail td{padding:.75rem 0 1rem;border-bottom:1px solid var(--ink);background:var(--paper)}
-.det-box{padding:.2rem 0}
-.det-top{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:.45rem}
-.rng{display:flex;gap:.28rem;flex-wrap:wrap}
+/* Expanded Detail Panel (On Click Only) */
+.detail{
+  padding:.85rem .9rem 1rem;
+  border-bottom:1px solid var(--sep);
+  background:var(--bg);
+}
+.detail:last-child{border-bottom:0}
+.det-top{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;flex-wrap:wrap;margin-bottom:.5rem}
+.det-ret{font-size:.92rem;font-weight:600}
+.det-ret small{font-weight:500;color:var(--muted);margin-left:.35rem}
+.det-sym{font-size:.72rem;color:var(--muted)}
+
+.rng{
+  display:flex;gap:.2rem;background:var(--card);padding:3px;border-radius:9px;
+  margin-bottom:.65rem;border:1px solid var(--sep);
+}
 .rng button{
-  font:.76rem/1 var(--serif);border:1px solid var(--ink);
-  background:#fff;color:#000;padding:.32rem .58rem;min-height:28px;cursor:pointer;
+  flex:1;font:600 .76rem/1 var(--sans);border:0;background:transparent;
+  color:var(--muted);padding:.4rem .25rem;border-radius:7px;cursor:pointer;
 }
-.rng button.on{background:#000;color:#fff}
-.det-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem .9rem;margin-top:.65rem;padding-top:.55rem;border-top:1px solid var(--hair);font-size:.78rem}
-.det-meta div span{display:block;color:var(--muted);font-size:.7rem;text-transform:uppercase;letter-spacing:.04em}
-.det-note{margin-top:.5rem;font-size:.75rem;color:var(--muted)}
+.rng button.on{background:var(--card2);color:var(--ink)}
 
-/* 52W Range Bar */
-.w52{margin-top:.2rem}
-.w52-track{position:relative;height:4px;background:var(--hair);margin:.25rem 0 .15rem}
-.w52-dot{position:absolute;top:-3px;width:4px;height:10px;background:#000;transform:translateX(-50%)}
-.w52-ends{display:flex;justify-content:space-between;font-size:.68rem;color:var(--muted)}
-
-/* SVG Plot */
-.plot{position:relative;min-height:175px}
+/* SVG Chart */
+.plot{position:relative;min-height:175px;margin-bottom:.65rem}
 .plot svg{display:block;width:100%;overflow:visible;touch-action:pan-y}
-svg text{font-family:var(--serif);font-size:11px;fill:var(--muted)}
+svg text{font-family:var(--sans);font-size:10.5px;fill:var(--muted)}
 .tip{
-  position:absolute;top:0;pointer-events:none;background:#fff;
-  border:1px solid #000;padding:.26rem .42rem;font-size:.75rem;
-  line-height:1.3;white-space:nowrap;z-index:5;
+  position:absolute;top:0;pointer-events:none;
+  background:var(--card);border:1px solid var(--sep);
+  padding:.32rem .5rem;border-radius:8px;font-size:.74rem;line-height:1.3;
+  white-space:nowrap;z-index:5;box-shadow:0 4px 16px rgba(0,0,0,.45);
 }
-.tip b{font-weight:normal;color:var(--muted)}
-.empty-msg{font-size:.82rem;color:var(--muted);padding:1.4rem 0;text-align:center}
+.tip b{font-weight:500;color:var(--muted)}
+.empty-msg{font-size:.8rem;color:var(--muted);padding:2.2rem 0;text-align:center}
 
-footer{margin-top:2.8rem;border-top:1px solid var(--rule);padding-top:.7rem;font-size:.76rem;color:var(--muted);line-height:1.45}
-footer ul{padding-left:1.2em;margin:.35rem 0}
+/* Returns Strip (YTD, 1Y, 3Y, 5Y) */
+.rets{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.45rem;
+  margin-bottom:.65rem;
+}
+.rtile{
+  background:var(--card);border:1px solid var(--sep);border-radius:10px;
+  padding:.48rem .55rem;cursor:pointer;transition:border-color .15s;
+}
+.rtile:hover{border-color:var(--muted)}
+.rtile.on{border-color:var(--accent)}
+.rtile span{display:block;font-size:.66rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.rtile strong{display:block;font-size:.9rem;font-weight:700;margin-top:.12rem}
+
+/* Extended Hours Box */
+.ext-box{
+  display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;
+  background:var(--card);border:1px solid var(--sep);border-radius:10px;
+  padding:.52rem .7rem;margin-bottom:.65rem;font-size:.78rem;
+}
+.ext-box .lbl{font-weight:700;font-size:.7rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.ext-box .val{font-weight:700;font-size:.88rem}
+.ext-box .meta{font-size:.7rem;color:var(--muted)}
+
+/* Stats Grid */
+.stats{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem .7rem;
+  background:var(--card);border:1px solid var(--sep);border-radius:10px;
+  padding:.6rem .7rem;font-size:.78rem;
+}
+.stats div span{display:block;font-size:.66rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:.12rem}
+.stats div strong{font-weight:600}
+.w52-track{position:relative;height:4px;background:var(--card2);border-radius:2px;margin:.28rem 0 .18rem}
+.w52-dot{position:absolute;top:-3px;width:5px;height:10px;border-radius:2px;background:var(--ink);transform:translateX(-50%)}
+.w52-ends{display:flex;justify-content:space-between;font-size:.66rem;color:var(--muted)}
+.det-note{margin-top:.55rem;font-size:.73rem;color:var(--muted);line-height:1.4}
+
+footer{
+  margin-top:2.2rem;padding:1rem .25rem 0;border-top:1px solid var(--sep);
+  font-size:.74rem;color:var(--muted);line-height:1.48;
+}
+footer ul{padding-left:1.15em;margin:.4rem 0}
+footer strong{color:var(--ink);font-weight:600}
+
+/* Mobile Bottom Tab Bar */
 .tabbar{display:none}
 
-@media(max-width:680px){
-  body{padding:calc(.55rem + env(safe-area-inset-top)) calc(.8rem + env(safe-area-inset-right)) calc(4.8rem + env(safe-area-inset-bottom)) calc(.8rem + env(safe-area-inset-left))}
-  .mast h1{font-size:1.45rem}
-  .mast nav{display:none}
-  .ctrl{padding:.42rem 0}
-  .tabs button{padding:.42rem .72rem;font-size:.82rem}
-  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem .85rem}
-  .tile .reading{font-size:1.42rem}
-  .sec-head h2{font-size:1.25rem}
-  section{margin-top:1.55rem}
-  table.qt{font-size:.88rem}
-  table.qt tr.row td{padding:.52rem .25rem}
-  .co{font-size:.92rem}
-  .pr{font-size:.94rem}
-  .mc{font-size:.8rem}
-  .det-meta{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:760px){
+  .strip{
+    display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:.5rem;
+    padding-bottom:.2rem;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+  }
+  .strip::-webkit-scrollbar{display:none}
+  .stile{flex:0 0 132px;scroll-snap-align:start}
+}
+@media(max-width:640px){
+  .mast-nav{display:none}
+  .mast-title h1{font-size:1.75rem}
+  .mast-date{font-size:1rem}
+  .row{padding:.68rem .75rem}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tabbar{
     display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;
-    background:#fff;border-top:1px solid var(--ink);
+    background:var(--glass);
+    backdrop-filter:saturate(180%) blur(18px);
+    -webkit-backdrop-filter:saturate(180%) blur(18px);
+    border-top:1px solid var(--sep);
     padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
   .tabbar a{
-    flex:1;text-align:center;text-decoration:none;font-size:.7rem;
-    padding:.48rem 0 .54rem;min-height:44px;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.08rem;
+    flex:1;text-align:center;color:var(--muted);font-size:.66rem;font-weight:600;
+    padding:.44rem 0 .5rem;min-height:46px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.12rem;
   }
-  .tabbar a b{font-weight:normal;font-size:.98rem;line-height:1}
-  .tabbar a.on{text-decoration:underline solid;text-underline-offset:.22em}
+  .tabbar a b{font-weight:700;font-size:.95rem;line-height:1}
+  .tabbar a.on{color:var(--accent)}
 }
 </style>
 </head>
 <body>
-<header>
-  <div class="mast">
-    <h1>Market Tape</h1>
-    <nav>
-      <a href="#mag7">Mag 7</a>
-      <a href="#neoclouds">Neoclouds</a>
-      <a href="#semis">Semis</a>
-      <a href="#indexes">Indexes &amp; Crypto</a>
-      <a href="#other_ai">Other AI</a>
-      <a href="#consumer">Consumer</a>
-      <a href="#sources">Sources</a>
-    </nav>
+<header class="mast">
+  <div class="mast-title">
+    <h1>Stocks</h1>
+    <div class="mast-date" id="today-date"></div>
   </div>
+  <nav class="mast-nav">
+    <a href="#mag7">Mag 7</a>
+    <a href="#neoclouds">Neoclouds</a>
+    <a href="#semis">Semis</a>
+    <a href="#indexes">Indexes</a>
+    <a href="#other_ai">Other AI</a>
+    <a href="#consumer">Consumer</a>
+    <a href="#sources">Sources</a>
+  </nav>
 </header>
 
 <div class="ctrl">
-  <div class="tabs" role="tablist" aria-label="Currency and Exchange">
+  <div class="seg" role="tablist" aria-label="Currency and Exchange">
     <button type="button" id="tab-usd" role="tab" aria-selected="true">USD ($) · US</button>
     <button type="button" id="tab-eur" role="tab" aria-selected="false">EUR (€) · EU</button>
   </div>
-  <div class="status-wrap">
-    <span class="live snap" id="badge">SNAP</span>
-    <span id="updated">Loading…</span>
-    <button type="button" class="ref-btn" id="btn-refresh">↻ Refresh</button>
+  <div class="ctrl-r">
+    <span class="live-pill"><i class="dot snap" id="dot"></i><span id="updated">Loading…</span></span>
+    <button type="button" class="icon-btn" id="btn-refresh" aria-label="Refresh quotes">↻</button>
+    <button type="button" class="icon-btn" id="btn-theme" aria-label="Toggle light or dark theme">☀</button>
   </div>
 </div>
 
 <main>
-  <section id="overview"><ul class="grid" id="tiles"></ul></section>
+  <ul class="strip" id="tiles"></ul>
   <div id="groups"></div>
 </main>
 
 <nav class="tabbar" id="tabbar">
-  <a href="#overview"><b>◼</b>Top</a>
   <a href="#mag7"><b>7</b>Mag 7</a>
   <a href="#neoclouds"><b>☁</b>Cloud</a>
   <a href="#semis"><b>▤</b>Semis</a>
   <a href="#indexes"><b>∑</b>Idx</a>
-  <a href="#other_ai"><b>◆</b>AI/Con</a>
+  <a href="#other_ai"><b>◆</b>AI</a>
+  <a href="#consumer"><b>◎</b>Cons</a>
 </nav>
 
 <footer id="sources">
-  <p><strong>Data &amp; live updates.</strong> Quotes refresh directly in the browser on open, on manual refresh, and every 60 seconds while visible. Tap any row to expand a live price chart and 52-week range.</p>
+  <p><strong>Live Data &amp; Sources.</strong> Tap any stock to expand interactive charts (1D–5Y) and YTD / 1Y / 3Y / 5Y returns. Quotes refresh directly in your browser on open, on refresh, and every 60 seconds while visible.</p>
   <ul>
-    <li><strong>Equities &amp; Indexes:</strong> CNBC real-time / delayed exchange quote feed (NASDAQ, NYSE, XETRA, Frankfurt, Euronext Amsterdam, LSE) with pre/post-market quotes where available.</li>
-    <li><strong>Crypto (BTC, ETH):</strong> CoinGecko live spot (24h change &amp; market cap) with Kraken fallback.</li>
-    <li><strong>FX &amp; Korea reference:</strong> ECB rates via Frankfurter (USD/EUR, KRW/EUR). SK Hynix shows NASDAQ ADR (<code>SKHY</code>) in USD and Frankfurt EUR listing (<code>HY9H</code>, 1:1 with Korea ordinary share) plus Korea Exchange (<code>000660.KS</code>) KRW→EUR reference in the EUR tab.</li>
-    <li><strong>Offline &amp; baseline:</strong> Embedded snapshot refreshed periodically via GitHub Actions so the PWA opens immediately even offline.</li>
+    <li><strong>US Equities &amp; Extended Hours (USD tab):</strong> CNBC live quote feed (NASDAQ Last Sale / NYSE Arca real-time) including Pre-Market &amp; After-Hours trading.</li>
+    <li><strong>European Equities (EUR tab):</strong> CNBC exchange feed for XETRA, Frankfurt, and Euronext Amsterdam (typically 15-min delayed). SK Hynix shows <code>HY9H</code> (Frankfurt EUR, 1:1 with KRX) plus Korea Exchange <code>000660.KS</code> KRW→EUR reference.</li>
+    <li><strong>Crypto (BTC, ETH):</strong> CoinGecko live spot with Kraken fallback (24/7 real-time); multi-year charts via Kraken OHLC.</li>
+    <li><strong>FX &amp; Offline Fallback:</strong> ECB FX rates via Frankfurter. Embedded snapshot refreshed every 30 min on weekdays via GitHub Actions if a live feed is unreachable.</li>
   </ul>
 </footer>
 
 <script>
 {
-const BOOT = {"built_utc":"2026-12-20T21:05:38Z","catalog":[{"id":"AAPL","name":"Apple","group":"mag7","usd":{"sym":"AAPL","disp":"AAPL","exch":"NASDAQ"},"eur":{"sym":"APC-DE","disp":"APC","exch":"XETRA"}},{"id":"MSFT","name":"Microsoft","group":"mag7","usd":{"sym":"MSFT","disp":"MSFT","exch":"NASDAQ"},"eur":{"sym":"MSF-DE","disp":"MSF","exch":"XETRA"}},{"id":"GOOGL","name":"Alphabet","group":"mag7","usd":{"sym":"GOOGL","disp":"GOOGL","exch":"NASDAQ"},"eur":{"sym":"ABEA-DE","disp":"ABEA","exch":"XETRA"}},{"id":"AMZN","name":"Amazon","group":"mag7","usd":{"sym":"AMZN","disp":"AMZN","exch":"NASDAQ"},"eur":{"sym":"AMZ-DE","disp":"AMZ","exch":"XETRA"}},{"id":"NVDA","name":"NVIDIA","group":"mag7","usd":{"sym":"NVDA","disp":"NVDA","exch":"NASDAQ"},"eur":{"sym":"NVD-DE","disp":"NVD","exch":"XETRA"}},{"id":"META","name":"Meta Platforms","group":"mag7","usd":{"sym":"META","disp":"META","exch":"NASDAQ"},"eur":{"sym":"FB2A-DE","disp":"FB2A","exch":"XETRA"}},{"id":"TSLA","name":"Tesla","group":"mag7","usd":{"sym":"TSLA","disp":"TSLA","exch":"NASDAQ"},"eur":{"sym":"TL0-DE","disp":"TL0","exch":"XETRA"}},{"id":"NBIS","name":"Nebius Group","group":"neoclouds","usd":{"sym":"NBIS","disp":"NBIS","exch":"NASDAQ"},"eur":{"sym":"YDX-DE","disp":"YDX","exch":"XETRA"}},{"id":"CRWV","name":"CoreWeave","group":"neoclouds","usd":{"sym":"CRWV","disp":"CRWV","exch":"NASDAQ"},"eur":{"sym":"I1V-DE","disp":"I1V","exch":"XETRA"}},{"id":"IREN","name":"IREN","group":"neoclouds","usd":{"sym":"IREN","disp":"IREN","exch":"NASDAQ"},"eur":{"sym":"F8P-FF","disp":"F8P","exch":"Frankfurt"}},{"id":"CIFR","name":"Cipher Mining","group":"neoclouds","usd":{"sym":"CIFR","disp":"CIFR","exch":"NASDAQ"},"eur":{"sym":"3A9-DE","disp":"3A9","exch":"XETRA"}},{"id":"SEMI_NVDA","name":"NVIDIA","group":"semis","usd":{"sym":"NVDA","disp":"NVDA","exch":"NASDAQ"},"eur":{"sym":"NVD-DE","disp":"NVD","exch":"XETRA"}},{"id":"AVGO","name":"Broadcom","group":"semis","usd":{"sym":"AVGO","disp":"AVGO","exch":"NASDAQ"},"eur":{"sym":"1YD-DE","disp":"1YD","exch":"XETRA"}},{"id":"TSM","name":"TSMC","group":"semis","usd":{"sym":"TSM","disp":"TSM","exch":"NYSE ADR"},"eur":{"sym":"TSFA-FF","disp":"TSFA","exch":"Frankfurt"}},{"id":"MU","name":"Micron Technology","group":"semis","usd":{"sym":"MU","disp":"MU","exch":"NASDAQ"},"eur":{"sym":"MTE-DE","disp":"MTE","exch":"XETRA"}},{"id":"SKHY","name":"SK Hynix","group":"semis","usd":{"sym":"SKHY","disp":"SKHY","exch":"NASDAQ ADR"},"eur":{"sym":"HY9H-FF","disp":"HY9H","exch":"Frankfurt (KRX ref)","krx":"000660.KS"}},{"id":"SMSN","name":"Samsung Electronics","group":"semis","usd":{"sym":"SMSN-GB","disp":"SMSN","exch":"LSE USD GDR","mcap_mult":265760000},"eur":{"sym":"SSU-FF","disp":"SSU","exch":"Frankfurt","krx":"005930.KS"}},{"id":"AMD","name":"AMD","group":"semis","usd":{"sym":"AMD","disp":"AMD","exch":"NASDAQ"},"eur":{"sym":"AMD-DE","disp":"AMD","exch":"XETRA"}},{"id":"ASML","name":"ASML Holding","group":"semis","usd":{"sym":"ASML","disp":"ASML","exch":"NASDAQ"},"eur":{"sym":"ASML-NL","disp":"ASML","exch":"Euronext AMS"}},{"id":"INTC","name":"Intel","group":"semis","usd":{"sym":"INTC","disp":"INTC","exch":"NASDAQ"},"eur":{"sym":"INL-DE","disp":"INL","exch":"XETRA"}},{"id":"TXN","name":"Texas Instruments","group":"semis","usd":{"sym":"TXN","disp":"TXN","exch":"NASDAQ"},"eur":{"sym":"TII-DE","disp":"TII","exch":"XETRA"}},{"id":"NDX","name":"Nasdaq 100","group":"indexes","kind":"index","usd":{"sym":".NDX","disp":"NDX","exch":"Index","unit":"pts"},"eur":{"sym":"EXXT-DE","disp":"EXXT","exch":"XETRA \u00b7 iShares ETF"}},{"id":"SPX","name":"S&P 500","group":"indexes","kind":"index","usd":{"sym":".SPX","disp":"SPX","exch":"Index","unit":"pts"},"eur":{"sym":"SXR8-DE","disp":"SXR8","exch":"XETRA \u00b7 iShares ETF"}},{"id":"MSCIW","name":"MSCI World","group":"indexes","kind":"index","usd":{"sym":".MSCIWO","disp":"MSCIW","exch":"Index","unit":"pts"},"eur":{"sym":"EUNL-DE","disp":"EUNL","exch":"XETRA \u00b7 iShares ETF"}},{"id":"DAX","name":"DAX","group":"indexes","kind":"index","usd":{"sym":".GDAXI","disp":"DAX","exch":"XETRA Index","unit":"pts"},"eur":{"sym":".GDAXI","disp":"DAX","exch":"XETRA Index","unit":"pts"}},{"id":"BTC","name":"Bitcoin","group":"indexes","kind":"crypto","cg":"bitcoin","usd":{"sym":"BTC-USD","disp":"BTC","exch":"Crypto \u00b7 USD"},"eur":{"sym":"BTC-EUR","disp":"BTC","exch":"Crypto \u00b7 EUR"}},{"id":"ETH","name":"Ethereum","group":"indexes","kind":"crypto","cg":"ethereum","usd":{"sym":"ETH-USD","disp":"ETH","exch":"Crypto \u00b7 USD"},"eur":{"sym":"ETH-EUR","disp":"ETH","exch":"Crypto \u00b7 EUR"}},{"id":"ANT","name":"Anthropic","group":"other_ai","usd":{"sym":"ANT","disp":"ANT","exch":"NASDAQ"},"eur":{"sym":"1ANT-DE","disp":"1ANT","exch":"XETRA"}},{"id":"BE","name":"Bloom Energy","group":"other_ai","usd":{"sym":"BE","disp":"BE","exch":"NYSE"},"eur":{"sym":"1ZB-DE","disp":"1ZB","exch":"XETRA"}},{"id":"KO","name":"Coca-Cola","group":"consumer","usd":{"sym":"KO","disp":"KO","exch":"NYSE"},"eur":{"sym":"CCC3-DE","disp":"CCC3","exch":"XETRA"}},{"id":"COST","name":"Costco","group":"consumer","usd":{"sym":"COST","disp":"COST","exch":"NASDAQ"},"eur":{"sym":"CTO-DE","disp":"CTO","exch":"XETRA"}},{"id":"WMT","name":"Walmart","group":"consumer","usd":{"sym":"WMT","disp":"WMT","exch":"NASDAQ"},"eur":{"sym":"WMT-DE","disp":"WMT","exch":"XETRA"}},{"id":"V","name":"Visa","group":"consumer","usd":{"sym":"V","disp":"V","exch":"NYSE"},"eur":{"sym":"3V64-DE","disp":"3V64","exch":"XETRA"}},{"id":"MA","name":"Mastercard","group":"consumer","usd":{"sym":"MA","disp":"MA","exch":"NYSE"},"eur":{"sym":"M4I-DE","disp":"M4I","exch":"XETRA"}}],"snapshot":{"fetched_utc":"2026-12-20T21:05:37Z","fx":{"date":"2026-12-18","USD_EUR":0.93423,"EUR_USD":1.0704,"KRW_EUR":0.000694568975131036,"KRW_USD":0.0007434667856213524},"krx":{"000660.KS":{"price_krw":1225000.0,"prev_krw":1165000.0,"chg_pct":5.150214592274678,"ccy":"KRW","exch":"KRX"},"005930.KS":{"price_krw":178100.0,"prev_krw":175900.0,"chg_pct":1.250710631040364,"ccy":"KRW","exch":"KRX"}},"quotes":{"AAPL":{"price":337.76,"chg":9.03,"chg_pct":2.75,"prev":328.73,"mcap":4908000000000.0,"vol":109835148.0,"hi52":360.83,"lo52":243.42,"status":"POST_MKT","time":"2026-12-18","ext_price":338.63,"ext_pct":0.26,"ext_type":"POST_MKT","ccy":"USD","exch":"NASDAQ"},"APC-DE":{"price":316.4,"chg":9.4,"chg_pct":3.06,"prev":307.0,"mcap":null,"vol":19418.0,"hi52":330.3,"lo52":208.45,"status":"REG_MKT","time":"2026-12-18","ext_price":null,"ext_pct":null,"ext_type":null,"ccy":"EUR","exch":"XETRA"},"MSFT":{"price":452.15,"chg":12.95,"chg_pct":2.95,"prev":439.2,"mcap":3358000000000.0,"vol":44919531.0,"hi52":559.15,"lo52":349.2,"status":"POST_MKT","time":"2026-12-18","ext_price":454.42,"ext_pct":0.5,"ext_type":"POST_MKT","ccy":"USD","exch":"NASDAQ"},"MSF-DE":{"price":421.35,"chg":9.75,"chg_pct":2.37,"prev":411.6,"mcap":null,"vol":17548.0,"hi52":499.15,"lo52":309.6,"status":"REG_MKT","time":"2026-12-18","ext_price":null,"ext_pct":null,"ext_type":null,"ccy":"EUR","exch":"XETRA"},"GOOGL":{"price":282.49,"chg":2.57,"chg_pct":0.92,"prev":279.92,"mcap":3388000000000.0,"vol":42173878.0,"hi52":408.61,"lo52":259.0,"status":"POST_MKT","time":"2026-12-18","ext_price":284.31,"ext_pct":0.64,"ext_type":"POST_MKT","ccy":"USD","exch":"NASDAQ"},"ABEA-DE":{"price":263.45,"chg":3.7,"chg_pct":1.42,"prev":259.75,"mcap":null,"vol":17475.0,"hi52":350.8,"lo52":238.4,"status":"REG_MKT","time":"2026-12-18","ext_price":null,"ext_pct":null,"ext_type":null,"ccy":"EUR","exch":"XETRA"},"AMZN":{"price":264.38,"chg":4.95,"chg_pct":1.91,"prev":259.43,"mcap":2859000000000.0,"vol":65818857.0,"hi52":287.2,"lo52":196.0,"status":"POST_MKT","time":"2026-12-18","ext_price":266.17,"ext_pct":0.68,"ext_type":"POST_MKT","ccy":"USD","exch":"NASDAQ"},"AMZ-DE":{"price":248.85,"chg":7.75,"chg_pct":3.21,"prev":241.1,"mcap":null,"vol":24862.0,"hi52":249.8,"lo52":165.88,"status":"REG_MKT","time":"2026-12-18","ext_price":null,"ext_pct":null,"ext_type":null,"ccy":"EUR","exch":"XETRA"},"NVDA":{"price":141.22,"chg":3.45,"chg_pct":2.5,"prev":137.77,"mcap":3389000000000.0,"vol":291459823.0,"hi52":243.37,"lo52":118.25,"status":"POST_MKT","time":"2026-12-18","ext_price":141.77,"ext_pct":0.39,"ext_type":"POST_MKT","ccy":"USD","exch":"NASDAQ"},"NVD-DE":{"price":129.06,"chg":2.84,"chg_pct":2.25,"prev":126.22,"mcap":null,"vol":460161.0,"hi52":216.25,"lo52":110.62,"status":"REG_MKT","time":"2026-12-18","ext_price":null,"ext_pct":null,"ext_type":null,"ccy":"EUR","exch":"XETRA"},"META":{"price":712.46,"chg":8.66,"chg_pct":1.23,"prev":703.8,"mcap":1850000000000.0,"vol":15618860.0,"hi52":779.82,"lo52":520.26,"status":"POST_MKT","time":"2026-12-18","ext_price":715.0,"ext_pct":0.36,"ext_type":"POST_MKT","ccy":"USD","exch":"NASDAQ"},"FB2A-DE":{"price":666.9,"chg":9.2,"chg_pct":1.4,"prev":657.7,"mcap":null,"vol":8896.0,"hi52":688.8,"lo52":456.6,"status":"REG_MKT","time":"2026-12-18","ext_price":null,"ext_pct":null,"ext_type":null,"ccy":"EUR","exch":"XETRA"},"TSLA":{"price":393.33,"chg":17.3,"chg_pct":4.6,"prev":376.03,"mcap":1555000000000.0,"vol":47726200.0,"hi52":498.83,"lo52":297.38,"status":"POST_MKT","time":"2026-12-18","ext_price":393.5,"ext_pct":0.04,"ext_type":"POST_MKT","ccy":"USD","exch":"NASDAQ"},"TL0-DE":{"price":365.05,"chg":12.75,"chg_pct":3.62,"prev":352.3,"mcap":null,"vol":25740.0,"hi52":424.0,"lo52":261.0,"status":"REG_MKT","time":"2026-12-18","ext_price":null,"ext_pct":null,"ext_type":null,"ccy":"EUR","exch":"XETRA"},"NBIS":{"price":106.17,"chg":3.83,"chg_pct":3.74,"prev":102.34,"mcap":31097000000.0,"vol":17246978.0,"hi52":299.86,"lo52":73.52,"status":"POST_MKT","time":"2026-12-18","ext_price":106.88,"ext_pct":0.67,"ext_type":"POST_MKT","ccy":"USD","exch":"NASDAQ"},"YDX-DE":{"price":97.94,"chg":1.78,"chg_pct":1.85,"prev":96.16,"mcap":null,"vol":31383.0,"hi52":262.0,"lo52":69.16,"status":"REG_MKT","time":"2026-12-18","ext_price":null,"ext_pct":null,"ext_type":null,"ccy":"EUR","exch":"XETRA"},"CRWV":{"price":55.51,"chg":3.9,"chg_pct":7.56,"prev":51.61,"mcap":31164000000.0,"vol":68320955.0,"hi52":138.25,"lo52":37.4,"status":"POST_MKT","time":"2026-12-18","ext_price":56.45,"ext_pct":1.69,"ext_type":"POST_MKT","ccy":"USD","exch":"NASDAQ"},"I1V-DE":{"price":50.44,"chg":2.0,"chg_pct":4.13,"prev":48.44,"mcap":null,"vol":16700.0,"hi52":105.0,"lo52":34.4,"status":"REG_MKT","time":"2026-12-18","ext_price":null,"ext_pct":null,"ext_type":null,"ccy":"EUR","exch":"XETRA"},"IREN":{"price":14.18,"chg":0.99,"chg_pct":7.51,"prev":13.19,"mcap":6017000000.0,"vol":75400726.0,"hi52":70.71,"lo52":11.07,"status":"POST_MKT","time":"2026-12-18","ext_price":14.43,"ext_pct":1.73,"ext_type":"POST_MKT","ccy":"USD","exch":"NASDAQ"},"F8P-FF":{"price":12.72,"chg":0.01,"chg_pct":0.09,"prev":12.9,"mcap":null,"vol":5500.0,"hi52":61.5,"lo52":10.39,"status":"REG_MKT","time":"2026-12-18","ext_price":null,"ext_pct":null,"ext_type":null,"ccy":"EUR","exch":"Frankfurt Stock Exchange"},"CIFR":{"price":7.84,"chg":0.4,"chg_pct":5.38,"prev":7.44,"mcap":3578000000.0,"vol":51174073.0,"hi52":30.14,"lo52":4.89,"status":"POST_MKT","time":"2026-12-18","ext_price":7.89,"ext_pct":0.69,"ext_type":"POST_MKT","ccy":"USD","exch":"NASDAQ"},"3A9-DE":{"price":7.03,"chg":-0.17,"chg_pct":-2.4,"prev":7.21,"mcap":null,"vol":3094.0,"hi52":25.94,"lo52":4.62,"status":"REG_MKT","time":"2026-12-18","ext_price":null,"ext_pct":null,"ext_type":null,"ccy":"EUR","exch":"XETRA"},"AVGO":{"price":391.05,"chg":2.0,"chg_pct":0.51,"prev":389.05,"mcap":1871000000000.0,"vol":70014461.0,"hi52":495.0,"lo52":278.0,"status":"POST_MKT","time":"2026-12-18","ext_price":390.81,"ext_pct":-0.06,"ext_type":"POST_MKT","ccy":"USD","exch":"NASDAQ"},"1YD-DE":{"price":364.5,"chg":10.2,"chg_pct":2.88,"prev":354.3,"mcap":null,"vol":14930.0,"hi52":429.55,"lo52":254.55,"status":"REG_MKT","time":"2026-12-18","ext_price":null,"ext_pct":null,"ext_type":null,"ccy":"EUR","exch":"XETRA"},"TSM":{"price":355.06,"chg":-2.01,"chg_pct":-0.56,"prev":357.07,"mcap":1842000000000.0,"vol":11835959.0,"hi52":487.47,"lo52":291.21,"status":"POST_MKT","time":"2026-12-18","ext_price":357.0,"ext_pct":0.55,"ext_type":"POST_MKT","ccy":"USD","exch":"NYSE"},"TSFA-FF":{"price":335.0,"chg":2.5,"chg_pct":0.75,"prev":335.0,"mcap":null,"vol":2253.0,"hi52":434.5,"lo52":234.5,"status":"REG_MKT","time":"2026-12-18","ext_price":null,"ext_pct":null,"ext_type":null,"ccy":"EUR","exch":"Frankfurt Stock Exchange"},"MU":{"price":806.37,"chg":-53.44,"chg_pct":-6.22,"prev":859.81,"mcap":1032999999999.9999,"vol":61464147.0,"hi52":1255.0,"lo52":268.29,"status":"POST_MKT","time":"2026-12-18","ext_price":804.3,"ext_pct":-0.26,"ext_type":"POST_MKT","ccy":"USD","exch":"NASDAQ"},"MTE-DE":{"price":736.0,"chg":-44.0,"chg_pct":-5.64,"prev":780.0,"mcap":null,"vol":47846.0,"hi52":1102.6,"lo52":192.34,"status":"REG_MKT","time":"2026-12-18","ext_price":null,"ext_pct":null,"ext_type":null,"ccy":"EUR","exch":"XETRA"},"SKHY":{"price":132.26,"chg":-4.56,"chg_pct":-3.33,"prev":136.82,"mcap":934812000000.0,"vol":16265206.0,"hi52":199.87,"lo52":101.91,"status":"POST_MKT","time":"2026-12-18","ext_price":131.99,"ext_pct":-0.2,"ext_type":"POST_MKT","ccy":"USD","exch":"NASDAQ"},"HY9H-FF":{"price":864.0,"chg":-30.0,"chg_pct":-3.36,"prev":864.0,"mcap":null,"vol":31353.0,"hi52":1725.0,"lo52":398.0,"status":"REG_MKT","time":"2026-12-18","ext_price":null,"ext_pct":null,"ext_type":null,"ccy":"EUR","exch":"Frankfurt Stock Exchange"},"SMSN-GB":{"price":3328.0,"chg":-94.0,"chg_pct":-2.75,"prev":3422.0,"mcap":884449280000.0,"vol":25289.0,"hi52":6055.0,"lo52":1728.0,"status":"REG_MKT","time":"2026-12-18","ext_price":null,"ext_pct":null,"ext_type":null,"ccy":"USD","exch":"London Stock Exchange"},"SSU-FF":{"price":3100.0,"chg":-150.0,"chg_pct":-4.62,"prev":3100.0,"mcap":null,"vol":357.0,"hi52":5300.0,"lo52":1480.0,"status":"REG_MKT","time":"2026-12-18","ext_price":null,"ext_pct":null,"ext_type":null,"ccy":"EUR","exch":"Frankfurt Stock Exchange"},"AMD":{"price":512.84,"chg":5.66,"chg_pct":1.12,"prev":507.18,"mcap":841102000000.0,"vol":28824811.0,"hi52":658.52,"lo52":188.22,"status":"POST_MKT","time":"2026-12-18","ext_price":514.52,"ext_pct":0.33,"ext_type":"POST_MKT","ccy":"USD","exch":"NASDAQ"},"AMD-DE":{"price":471.5,"chg":10.4,"chg_pct":2.26,"prev":461.1,"mcap":null,"vol":26361.0,"hi52":584.4,"lo52":162.14,"status":"REG_MKT","time":"2026-12-18","ext_price":null,"ext_pct":null,"ext_type":null,"ccy":"EUR","exch":"XETRA"},"ASML":{"price":1434.43,"chg":38.23,"chg_pct":2.74,"prev":1396.2,"mcap":556771000000.0,"vol":2203365.0,"hi52":1999.96,"lo52":1050.0,"status":"POST_MKT","time":"2026-12-18","ext_price":1436.0,"ext_pct":0.11,"ext_type":"POST_MKT","ccy":"USD","exch":"NASDAQ"},"ASML-NL":{"price":1322.6,"chg":23.6,"chg_pct":1.82,"prev":1299.0,"mcap":513364000000.00006,"vol":2787851.0,"hi52":1741.0,"lo52":866.4,"status":"REG_MKT","time":"2026-12-18","ext_price":null,"ext_pct":null,"ext_type":null,"ccy":"EUR","exch":"Euronext Amsterdam"},"INTC":{"price":58.8,"chg":0.21,"chg_pct":0.36,"prev":58.59,"mcap":312522000000.0,"vol":131935151.0,"hi52":142.35,"lo52":34.95,"status":"POST_MKT","time":"2026-12-18","ext_price":58.86,"ext_pct":0.1,"ext_type":"POST_MKT","ccy":"USD","exch":"NASDAQ"},"INL-DE":{"price":53.77,"chg":-0.1,"chg_pct":-0.19,"prev":53.87,"mcap":null,"vol":74688.0,"hi52":123.8,"lo52":30.49,"status":"REG_MKT","time":"2026-12-18","ext_price":null,"ext_pct":null,"ext_type":null,"ccy":"EUR","exch":"XETRA"},"TXN":{"price":299.9,"chg":9.02,"chg_pct":3.1,"prev":290.88,"mcap":274040000000.00003,"vol":17985595.0,"hi52":334.03,"lo52":173.44,"status":"POST_MKT","time":"2026-12-18","ext_price":300.4,"ext_pct":0.17,"ext_type":"POST_MKT","ccy":"USD","exch":"NASDAQ"},"TII-DE":{"price":274.45,"chg":7.55,"chg_pct":2.83,"prev":266.9,"mcap":null,"vol":192.0,"hi52":291.5,"lo52":147.5,"status":"REG_MKT","time":"2026-12-18","ext_price":null,"ext_pct":null,"ext_type":null,"ccy":"EUR","exch":"XETRA"},".NDX":{"price":27826.762,"chg":420.467,"chg_pct":1.53,"prev":27406.295,"mcap":null,"vol":1390005097.0,"hi52":31361.37,"lo52":22841.42,"status":"REG_MKT","time":"2026-12-18","ext_price":null,"ext_pct":null,"ext_type":null,"ccy":"USD","exch":"NASDAQ"},"EXXT-DE":{"price":252.1,"chg":5.05,"chg_pct":2.04,"prev":247.05,"mcap":null,"vol":44827.0,"hi52":271.15,"lo52":195.6,"status":"REG_MKT","time":"2026-12-18","ext_price":null,"ext_pct":null,"ext_type":null,"ccy":"EUR","exch":"XETRA"},".SPX":{"price":7301.33,"chg":104.73,"chg_pct":1.46,"prev":7196.6,"mcap":null,"vol":null,"hi52":7844.52,"lo52":6316.91,"status":"REG_MKT","time":"2026-12-18","ext_price":null,"ext_pct":null,"ext_type":null,"ccy":"USD","exch":"INDEX"},"SXR8-DE":{"price":738.6,"chg":15.82,"chg_pct":2.19,"prev":722.78,"mcap":null,"vol":33118.0,"hi52":755.3,"lo52":595.6,"status":"REG_MKT","time":"2026-12-18","ext_price":null,"ext_pct":null,"ext_type":null,"ccy":"EUR","exch":"XETRA"},".MSCIWO":{"price":4662.01,"chg":60.67,"chg_pct":1.32,"prev":4601.34,"mcap":null,"vol":null,"hi52":5044.15,"lo52":4149.65,"status":"REG_MKT","time":"2026-12-18","ext_price":null,"ext_pct":null,"ext_type":null,"ccy":"USD","exch":"MSCI"},"EUNL-DE":{"price":130.16,"chg":2.45,"chg_pct":1.92,"prev":127.71,"mcap":null,"vol":207119.0,"hi52":132.41,"lo52":107.21,"status":"REG_MKT","time":"2026-12-18","ext_price":null,"ext_pct":null,"ext_type":null,"ccy":"EUR","exch":"XETRA"},".GDAXI":{"price":25464.88,"chg":289.37,"chg_pct":1.15,"prev":25175.51,"mcap":null,"vol":135661335.0,"hi52":27001.67,"lo52":21863.81,"status":"REG_MKT","time":"2026-12-18","ext_price":null,"ext_pct":null,"ext_type":null,"ccy":"EUR","exch":"XETRA"},"ANT":{"price":155.07,"chg":17.57,"chg_pct":12.78,"prev":137.5,"mcap":2073000000000.0,"vol":389993751.0,"hi52":155.99,"lo52":73.85,"status":"POST_MKT","time":"2026-12-18","ext_price":153.91,"ext_pct":-0.75,"ext_type":"POST_MKT","ccy":"USD","exch":"NASDAQ"},"1ANT-DE":{"price":133.8,"chg":8.18,"chg_pct":6.51,"prev":125.62,"mcap":null,"vol":105510.0,"hi52":135.0,"lo52":67.98,"status":"REG_MKT","time":"2026-12-18","ext_price":null,"ext_pct":null,"ext_type":null,"ccy":"EUR","exch":"XETRA"},"BE":{"price":212.87,"chg":0.66,"chg_pct":0.31,"prev":212.21,"mcap":62936000000.0,"vol":9674140.0,"hi52":351.28,"lo52":84.14,"status":"POST_MKT","time":"2026-12-18","ext_price":213.76,"ext_pct":0.42,"ext_type":"POST_MKT","ccy":"USD","exch":"NYSE"},"1ZB-DE":{"price":197.4,"chg":-2.6,"chg_pct":-1.3,"prev":200.0,"mcap":null,"vol":6866.0,"hi52":306.5,"lo52":66.05,"status":"REG_MKT","time":"2026-12-18","ext_price":null,"ext_pct":null,"ext_type":null,"ccy":"EUR","exch":"XETRA"},"KO":{"price":93.38,"chg":0.59,"chg_pct":0.64,"prev":92.79,"mcap":401712000000.0,"vol":30251646.0,"hi52":100.56,"lo52":67.27,"status":"POST_MKT","time":"2026-12-18","ext_price":93.46,"ext_pct":0.09,"ext_type":"POST_MKT","ccy":"USD","exch":"NYSE"},"CCC3-DE":{"price":88.03,"chg":1.35,"chg_pct":1.56,"prev":86.68,"mcap":null,"vol":6878.0,"hi52":91.22,"lo52":57.77,"status":"REG_MKT","time":"2026-12-18","ext_price":null,"ext_pct":null,"ext_type":null,"ccy":"EUR","exch":"XETRA"},"COST":{"price":1041.02,"chg":21.32,"chg_pct":2.09,"prev":1019.7,"mcap":461977000000.0,"vol":3810544.0,"hi52":1118.45,"lo52":823.66,"status":"POST_MKT","time":"2026-12-18","ext_price":1040.31,"ext_pct":-0.07,"ext_type":"POST_MKT","ccy":"USD","exch":"NASDAQ"},"CTO-DE":{"price":973.7,"chg":23.3,"chg_pct":2.45,"prev":950.4,"mcap":null,"vol":101.0,"hi52":1031.2,"lo52":702.86,"status":"REG_MKT","time":"2026-12-18","ext_price":null,"ext_pct":null,"ext_type":null,"ccy":"EUR","exch":"XETRA"},"WMT":{"price":121.78,"chg":1.66,"chg_pct":1.38,"prev":120.12,"mcap":964311000000.0,"vol":39104109.0,"hi52":135.16,"lo52":102.15,"status":"POST_MKT","time":"2026-12-18","ext_price":121.75,"ext_pct":-0.02,"ext_type":"POST_MKT","ccy":"USD","exch":"NASDAQ"},"WMT-DE":{"price":114.66,"chg":3.26,"chg_pct":2.93,"prev":111.4,"mcap":null,"vol":1750.0,"hi52":122.24,"lo52":87.5,"status":"REG_MKT","time":"2026-12-18","ext_price":null,"ext_pct":null,"ext_type":null,"ccy":"EUR","exch":"XETRA"},"V":{"price":428.21,"chg":4.57,"chg_pct":1.08,"prev":423.64,"mcap":793424000000.0,"vol":11545272.0,"hi52":442.23,"lo52":293.89,"status":"POST_MKT","time":"2026-12-18","ext_price":429.75,"ext_pct":0.36,"ext_type":"POST_MKT","ccy":"USD","exch":"NYSE"},"3V64-DE":{"price":403.45,"chg":10.05,"chg_pct":2.55,"prev":393.4,"mcap":null,"vol":1163.0,"hi52":405.55,"lo52":253.05,"status":"REG_MKT","time":"2026-12-18","ext_price":null,"ext_pct":null,"ext_type":null,"ccy":"EUR","exch":"XETRA"},"MA":{"price":654.8,"chg":9.03,"chg_pct":1.4,"prev":645.77,"mcap":570446000000.0,"vol":6343875.0,"hi52":682.16,"lo52":464.52,"status":"POST_MKT","time":"2026-12-18","ext_price":655.0,"ext_pct":0.03,"ext_type":"POST_MKT","ccy":"USD","exch":"NYSE"},"M4I-DE":{"price":617.8,"chg":16.8,"chg_pct":2.8,"prev":601.0,"mcap":null,"vol":334.0,"hi52":627.8,"lo52":400.7,"status":"REG_MKT","time":"2026-12-18","ext_price":null,"ext_pct":null,"ext_type":null,"ccy":"EUR","exch":"XETRA"},"BTC-USD":{"price":46592.0,"chg_pct":-0.7987395000797574,"mcap":937660501123.2606,"ccy":"USD","status":"24/7"},"BTC-EUR":{"price":43650.0,"chg_pct":-0.8512325951157738,"mcap":878440676853.8188,"ccy":"EUR","status":"24/7"},"ETH-USD":{"price":1546.28,"chg_pct":-0.18855033236775226,"mcap":189134891925.44998,"ccy":"USD","status":"24/7"},"ETH-EUR":{"price":1448.62,"chg_pct":-0.24136631360308441,"mcap":177189699556.11432,"ccy":"EUR","status":"24/7"}}}};
+const BOOT = {"built_utc":"2026-12-20T21:13:40Z","catalog":[{"id":"AAPL","name":"Apple","group":"mag7","usd":{"sym":"AAPL","disp":"AAPL","exch":"NASDAQ"},"eur":{"sym":"APC-DE","disp":"APC","exch":"XETRA"}},{"id":"MSFT","name":"Microsoft","group":"mag7","usd":{"sym":"MSFT","disp":"MSFT","exch":"NASDAQ"},"eur":{"sym":"MSF-DE","disp":"MSF","exch":"XETRA"}},{"id":"GOOGL","name":"Alphabet","group":"mag7","usd":{"sym":"GOOGL","disp":"GOOGL","exch":"NASDAQ"},"eur":{"sym":"ABEA-DE","disp":"ABEA","exch":"XETRA"}},{"id":"AMZN","name":"Amazon","group":"mag7","usd":{"sym":"AMZN","disp":"AMZN","exch":"NASDAQ"},"eur":{"sym":"AMZ-DE","disp":"AMZ","exch":"XETRA"}},{"id":"NVDA","name":"NVIDIA","group":"mag7","usd":{"sym":"NVDA","disp":"NVDA","exch":"NASDAQ"},"eur":{"sym":"NVD-DE","disp":"NVD","exch":"XETRA"}},{"id":"META","name":"Meta Platforms","group":"mag7","usd":{"sym":"META","disp":"META","exch":"NASDAQ"},"eur":{"sym":"FB2A-DE","disp":"FB2A","exch":"XETRA"}},{"id":"TSLA","name":"Tesla","group":"mag7","usd":{"sym":"TSLA","disp":"TSLA","exch":"NASDAQ"},"eur":{"sym":"TL0-DE","disp":"TL0","exch":"XETRA"}},{"id":"NBIS","name":"Nebius Group","group":"neoclouds","usd":{"sym":"NBIS","disp":"NBIS","exch":"NASDAQ"},"eur":{"sym":"YDX-DE","disp":"YDX","exch":"XETRA"}},{"id":"CRWV","name":"CoreWeave","group":"neoclouds","usd":{"sym":"CRWV","disp":"CRWV","exch":"NASDAQ"},"eur":{"sym":"I1V-DE","disp":"I1V","exch":"XETRA"}},{"id":"IREN","name":"IREN","group":"neoclouds","usd":{"sym":"IREN","disp":"IREN","exch":"NASDAQ"},"eur":{"sym":"F8P-FF","disp":"F8P","exch":"Frankfurt"}},{"id":"CIFR","name":"Cipher Mining","group":"neoclouds","usd":{"sym":"CIFR","disp":"CIFR","exch":"NASDAQ"},"eur":{"sym":"3A9-DE","disp":"3A9","exch":"XETRA"}},{"id":"SEMI_NVDA","name":"NVIDIA","group":"semis","usd":{"sym":"NVDA","disp":"NVDA","exch":"NASDAQ"},"eur":{"sym":"NVD-DE","disp":"NVD","exch":"XETRA"}},{"id":"AVGO","name":"Broadcom","group":"semis","usd":{"sym":"AVGO","disp":"AVGO","exch":"NASDAQ"},"eur":{"sym":"1YD-DE","disp":"1YD","exch":"XETRA"}},{"id":"TSM","name":"TSMC","group":"semis","usd":{"sym":"TSM","disp":"TSM","exch":"NYSE ADR"},"eur":{"sym":"TSFA-FF","disp":"TSFA","exch":"Frankfurt"}},{"id":"MU","name":"Micron Technology","group":"semis","usd":{"sym":"MU","disp":"MU","exch":"NASDAQ"},"eur":{"sym":"MTE-DE","disp":"MTE","exch":"XETRA"}},{"id":"SKHY","name":"SK Hynix","group":"semis","usd":{"sym":"SKHY","disp":"SKHY","exch":"NASDAQ ADR"},"eur":{"sym":"HY9H-FF","disp":"HY9H","exch":"Frankfurt (KRX ref)","krx":"000660.KS"}},{"id":"SMSN","name":"Samsung Electronics","group":"semis","usd":{"sym":"SMSN-GB","disp":"SMSN","exch":"LSE USD GDR","mcap_mult":265760000},"eur":{"sym":"SSU-FF","disp":"SSU","exch":"Frankfurt","krx":"005930.KS"}},{"id":"AMD","name":"AMD","group":"semis","usd":{"sym":"AMD","disp":"AMD","exch":"NASDAQ"},"eur":{"sym":"AMD-DE","disp":"AMD","exch":"XETRA"}},{"id":"ASML","name":"ASML Holding","group":"semis","usd":{"sym":"ASML","disp":"ASML","exch":"NASDAQ"},"eur":{"sym":"ASML-NL","disp":"ASML","exch":"Euronext AMS"}},{"id":"INTC","name":"Intel","group":"semis","usd":{"sym":"INTC","disp":"INTC","exch":"NASDAQ"},"eur":{"sym":"INL-DE","disp":"INL","exch":"XETRA"}},{"id":"TXN","name":"Texas Instruments","group":"semis","usd":{"sym":"TXN","disp":"TXN","exch":"NASDAQ"},"eur":{"sym":"TII-DE","disp":"TII","exch":"XETRA"}},{"id":"NDX","name":"Nasdaq 100","group":"indexes","kind":"index","usd":{"sym":".NDX","disp":"NDX","exch":"Index","unit":"pts"},"eur":{"sym":"EXXT-DE","disp":"EXXT","exch":"XETRA \u00b7 iShares ETF"}},{"id":"SPX","name":"S&P 500","group":"indexes","kind":"index","usd":{"sym":".SPX","disp":"SPX","exch":"Index","unit":"pts"},"eur":{"sym":"SXR8-DE","disp":"SXR8","exch":"XETRA \u00b7 iShares ETF"}},{"id":"MSCIW","name":"MSCI World","group":"indexes","kind":"index","usd":{"sym":".MSCIWO","disp":"MSCIW","exch":"Index","unit":"pts"},"eur":{"sym":"EUNL-DE","disp":"EUNL","exch":"XETRA \u00b7 iShares ETF"}},{"id":"DAX","name":"DAX","group":"indexes","kind":"index","usd":{"sym":".GDAXI","disp":"DAX","exch":"XETRA Index","unit":"pts"},"eur":{"sym":".GDAXI","disp":"DAX","exch":"XETRA Index","unit":"pts"}},{"id":"BTC","name":"Bitcoin","group":"indexes","kind":"crypto","cg":"bitcoin","usd":{"sym":"BTC-USD","disp":"BTC","exch":"Crypto \u00b7 USD"},"eur":{"sym":"BTC-EUR","disp":"BTC","exch":"Crypto \u00b7 EUR"}},{"id":"ETH","name":"Ethereum","group":"indexes","kind":"crypto","cg":"ethereum","usd":{"sym":"ETH-USD","disp":"ETH","exch":"Crypto \u00b7 USD"},"eur":{"sym":"ETH-EUR","disp":"ETH","exch":"Crypto \u00b7 EUR"}},{"id":"ANT","name":"Anthropic","group":"other_ai","usd":{"sym":"ANT","disp":"ANT","exch":"NASDAQ"},"eur":{"sym":"1ANT-DE","disp":"1ANT","exch":"XETRA"}},{"id":"BE","name":"Bloom Energy","group":"other_ai","usd":{"sym":"BE","disp":"BE","exch":"NYSE"},"eur":{"sym":"1ZB-DE","disp":"1ZB","exch":"XETRA"}},{"id":"KO","name":"Coca-Cola","group":"consumer","usd":{"sym":"KO","disp":"KO","exch":"NYSE"},"eur":{"sym":"CCC3-DE","disp":"CCC3","exch":"XETRA"}},{"id":"COST","name":"Costco","group":"consumer","usd":{"sym":"COST","disp":"COST","exch":"NASDAQ"},"eur":{"sym":"CTO-DE","disp":"CTO","exch":"XETRA"}},{"id":"WMT","name":"Walmart","group":"consumer","usd":{"sym":"WMT","disp":"WMT","exch":"NASDAQ"},"eur":{"sym":"WMT-DE","disp":"WMT","exch":"XETRA"}},{"id":"V","name":"Visa","group":"consumer","usd":{"sym":"V","disp":"V","exch":"NYSE"},"eur":{"sym":"3V64-DE","disp":"3V64","exch":"XETRA"}},{"id":"MA","name":"Mastercard","group":"consumer","usd":{"sym":"MA","disp":"MA","exch":"NYSE"},"eur":{"sym":"M4I-DE","disp":"M4I","exch":"XETRA"}}],"snapshot":{"fetched_utc":"2026-12-20T21:13:40Z","fx":{"date":"2026-12-18","USD_EUR":0.93423,"EUR_USD":1.0704,"KRW_EUR":0.000694568975131036,"KRW_USD":0.0007434667856213524},"krx":{"000660.KS":{"price_krw":1225000.0,"prev_krw":1165000.0,"chg_pct":5.150214592274678,"ccy":"KRW","exch":"KRX"},"005930.KS":{"price_krw":178100.0,"prev_krw":175900.0,"chg_pct":1.250710631040364,"ccy":"KRW","exch":"KRX"}},"quotes":{"AAPL":{"price":337.76,"chg":9.03,"chg_pct":2.75,"prev":328.73,"mcap":4908000000000.0,"vol":109835148.0,"hi52":360.83,"lo52":243.42,"status":"POST_MKT","time":"2026-12-18","src":"Last NASDAQ LS, VOL From CTA","ext_price":338.63,"ext_chg":0.87,"ext_pct":0.26,"ext_type":"POST_MKT","ext_time":"12/18/26 EST","ext_vol":35236516.0,"ext_src":"Last NASDAQ LS, VOL From CTA","ccy":"USD","exch":"NASDAQ"},"APC-DE":{"price":316.4,"chg":9.4,"chg_pct":3.06,"prev":307.0,"mcap":null,"vol":19418.0,"hi52":330.3,"lo52":208.45,"status":"REG_MKT","time":"2026-12-18","src":"Exchange","ext_price":null,"ext_chg":null,"ext_pct":null,"ext_type":null,"ext_time":null,"ext_vol":null,"ext_src":null,"ccy":"EUR","exch":"XETRA"},"MSFT":{"price":452.15,"chg":12.95,"chg_pct":2.95,"prev":439.2,"mcap":3358000000000.0,"vol":44919531.0,"hi52":559.15,"lo52":349.2,"status":"POST_MKT","time":"2026-12-18","src":"Last NASDAQ LS, VOL From CTA","ext_price":454.42,"ext_chg":2.27,"ext_pct":0.5,"ext_type":"POST_MKT","ext_time":"12/18/26 EST","ext_vol":16741881.0,"ext_src":"Last NASDAQ LS, VOL From CTA","ccy":"USD","exch":"NASDAQ"},"MSF-DE":{"price":421.35,"chg":9.75,"chg_pct":2.37,"prev":411.6,"mcap":null,"vol":17548.0,"hi52":499.15,"lo52":309.6,"status":"REG_MKT","time":"2026-12-18","src":"Exchange","ext_price":null,"ext_chg":null,"ext_pct":null,"ext_type":null,"ext_time":null,"ext_vol":null,"ext_src":null,"ccy":"EUR","exch":"XETRA"},"GOOGL":{"price":282.49,"chg":2.57,"chg_pct":0.92,"prev":279.92,"mcap":3388000000000.0,"vol":42173878.0,"hi52":408.61,"lo52":259.0,"status":"POST_MKT","time":"2026-12-18","src":"Last NASDAQ LS, VOL From CTA","ext_price":284.31,"ext_chg":1.82,"ext_pct":0.64,"ext_type":"POST_MKT","ext_time":"12/18/26 EST","ext_vol":16579071.0,"ext_src":"Last NASDAQ LS, VOL From CTA","ccy":"USD","exch":"NASDAQ"},"ABEA-DE":{"price":263.45,"chg":3.7,"chg_pct":1.42,"prev":259.75,"mcap":null,"vol":17475.0,"hi52":350.8,"lo52":238.4,"status":"REG_MKT","time":"2026-12-18","src":"Exchange","ext_price":null,"ext_chg":null,"ext_pct":null,"ext_type":null,"ext_time":null,"ext_vol":null,"ext_src":null,"ccy":"EUR","exch":"XETRA"},"AMZN":{"price":264.38,"chg":4.95,"chg_pct":1.91,"prev":259.43,"mcap":2859000000000.0,"vol":65818857.0,"hi52":287.2,"lo52":196.0,"status":"POST_MKT","time":"2026-12-18","src":"Last NYSE Arca, VOL From CTA","ext_price":266.17,"ext_chg":1.79,"ext_pct":0.68,"ext_type":"POST_MKT","ext_time":"12/18/26 EST","ext_vol":22736931.0,"ext_src":"Last NYSE Arca, VOL From CTA","ccy":"USD","exch":"NASDAQ"},"AMZ-DE":{"price":248.85,"chg":7.75,"chg_pct":3.21,"prev":241.1,"mcap":null,"vol":24862.0,"hi52":249.8,"lo52":165.88,"status":"REG_MKT","time":"2026-12-18","src":"Exchange","ext_price":null,"ext_chg":null,"ext_pct":null,"ext_type":null,"ext_time":null,"ext_vol":null,"ext_src":null,"ccy":"EUR","exch":"XETRA"},"NVDA":{"price":141.22,"chg":3.45,"chg_pct":2.5,"prev":137.77,"mcap":3389000000000.0,"vol":291459823.0,"hi52":243.37,"lo52":118.25,"status":"POST_MKT","time":"2026-12-18","src":"Last NASDAQ LS, VOL From CTA","ext_price":141.77,"ext_chg":0.55,"ext_pct":0.39,"ext_type":"POST_MKT","ext_time":"12/18/26 EST","ext_vol":71577027.0,"ext_src":"Last NASDAQ LS, VOL From CTA","ccy":"USD","exch":"NASDAQ"},"NVD-DE":{"price":129.06,"chg":2.84,"chg_pct":2.25,"prev":126.22,"mcap":null,"vol":460161.0,"hi52":216.25,"lo52":110.62,"status":"REG_MKT","time":"2026-12-18","src":"Exchange","ext_price":null,"ext_chg":null,"ext_pct":null,"ext_type":null,"ext_time":null,"ext_vol":null,"ext_src":null,"ccy":"EUR","exch":"XETRA"},"META":{"price":712.46,"chg":8.66,"chg_pct":1.23,"prev":703.8,"mcap":1850000000000.0,"vol":15618860.0,"hi52":779.82,"lo52":520.26,"status":"POST_MKT","time":"2026-12-18","src":"Last NYSE Arca, VOL From CTA","ext_price":715.0,"ext_chg":2.54,"ext_pct":0.36,"ext_type":"POST_MKT","ext_time":"12/18/26 EST","ext_vol":3545903.0,"ext_src":"Last NYSE Arca, VOL From CTA","ccy":"USD","exch":"NASDAQ"},"FB2A-DE":{"price":666.9,"chg":9.2,"chg_pct":1.4,"prev":657.7,"mcap":null,"vol":8896.0,"hi52":688.8,"lo52":456.6,"status":"REG_MKT","time":"2026-12-18","src":"Exchange","ext_price":null,"ext_chg":null,"ext_pct":null,"ext_type":null,"ext_time":null,"ext_vol":null,"ext_src":null,"ccy":"EUR","exch":"XETRA"},"TSLA":{"price":393.33,"chg":17.3,"chg_pct":4.6,"prev":376.03,"mcap":1555000000000.0,"vol":47726200.0,"hi52":498.83,"lo52":297.38,"status":"POST_MKT","time":"2026-12-18","src":"Last NASDAQ LS, VOL From CTA","ext_price":393.5,"ext_chg":0.17,"ext_pct":0.04,"ext_type":"POST_MKT","ext_time":"12/18/26 EST","ext_vol":8936157.0,"ext_src":"Last NASDAQ LS, VOL From CTA","ccy":"USD","exch":"NASDAQ"},"TL0-DE":{"price":365.05,"chg":12.75,"chg_pct":3.62,"prev":352.3,"mcap":null,"vol":25740.0,"hi52":424.0,"lo52":261.0,"status":"REG_MKT","time":"2026-12-18","src":"Exchange","ext_price":null,"ext_chg":null,"ext_pct":null,"ext_type":null,"ext_time":null,"ext_vol":null,"ext_src":null,"ccy":"EUR","exch":"XETRA"},"NBIS":{"price":106.17,"chg":3.83,"chg_pct":3.74,"prev":102.34,"mcap":31097000000.0,"vol":17246978.0,"hi52":299.86,"lo52":73.52,"status":"POST_MKT","time":"2026-12-18","src":"Last NASDAQ LS, VOL From CTA","ext_price":106.88,"ext_chg":0.71,"ext_pct":0.67,"ext_type":"POST_MKT","ext_time":"12/18/26 EST","ext_vol":1291737.0,"ext_src":"Last NASDAQ LS, VOL From CTA","ccy":"USD","exch":"NASDAQ"},"YDX-DE":{"price":97.94,"chg":1.78,"chg_pct":1.85,"prev":96.16,"mcap":null,"vol":31383.0,"hi52":262.0,"lo52":69.16,"status":"REG_MKT","time":"2026-12-18","src":"Exchange","ext_price":null,"ext_chg":null,"ext_pct":null,"ext_type":null,"ext_time":null,"ext_vol":null,"ext_src":null,"ccy":"EUR","exch":"XETRA"},"CRWV":{"price":55.51,"chg":3.9,"chg_pct":7.56,"prev":51.61,"mcap":31164000000.0,"vol":68320955.0,"hi52":138.25,"lo52":37.4,"status":"POST_MKT","time":"2026-12-18","src":"Last NYSE Arca, VOL From CTA","ext_price":56.45,"ext_chg":0.94,"ext_pct":1.69,"ext_type":"POST_MKT","ext_time":"12/18/26 EST","ext_vol":26311804.0,"ext_src":"Last NYSE Arca, VOL From CTA","ccy":"USD","exch":"NASDAQ"},"I1V-DE":{"price":50.44,"chg":2.0,"chg_pct":4.13,"prev":48.44,"mcap":null,"vol":16700.0,"hi52":105.0,"lo52":34.4,"status":"REG_MKT","time":"2026-12-18","src":"Exchange","ext_price":null,"ext_chg":null,"ext_pct":null,"ext_type":null,"ext_time":null,"ext_vol":null,"ext_src":null,"ccy":"EUR","exch":"XETRA"},"IREN":{"price":14.18,"chg":0.99,"chg_pct":7.51,"prev":13.19,"mcap":6017000000.0,"vol":75400726.0,"hi52":70.71,"lo52":11.07,"status":"POST_MKT","time":"2026-12-18","src":"Last NASDAQ LS, VOL From CTA","ext_price":14.43,"ext_chg":0.25,"ext_pct":1.73,"ext_type":"POST_MKT","ext_time":"12/18/26 EST","ext_vol":4143337.0,"ext_src":"Last NASDAQ LS, VOL From CTA","ccy":"USD","exch":"NASDAQ"},"F8P-FF":{"price":12.72,"chg":0.01,"chg_pct":0.09,"prev":12.9,"mcap":null,"vol":5500.0,"hi52":61.5,"lo52":10.39,"status":"REG_MKT","time":"2026-12-18","src":"Exchange","ext_price":null,"ext_chg":null,"ext_pct":null,"ext_type":null,"ext_time":null,"ext_vol":null,"ext_src":null,"ccy":"EUR","exch":"Frankfurt Stock Exchange"},"CIFR":{"price":7.84,"chg":0.4,"chg_pct":5.38,"prev":7.44,"mcap":3578000000.0,"vol":51174073.0,"hi52":30.14,"lo52":4.89,"status":"POST_MKT","time":"2026-12-18","src":"Last NASDAQ LS, VOL From CTA","ext_price":7.89,"ext_chg":0.05,"ext_pct":0.69,"ext_type":"POST_MKT","ext_time":"12/18/26 EST","ext_vol":1723737.0,"ext_src":"Last NASDAQ LS, VOL From CTA","ccy":"USD","exch":"NASDAQ"},"3A9-DE":{"price":7.03,"chg":-0.17,"chg_pct":-2.4,"prev":7.21,"mcap":null,"vol":3094.0,"hi52":25.94,"lo52":4.62,"status":"REG_MKT","time":"2026-12-18","src":"Exchange","ext_price":null,"ext_chg":null,"ext_pct":null,"ext_type":null,"ext_time":null,"ext_vol":null,"ext_src":null,"ccy":"EUR","exch":"XETRA"},"AVGO":{"price":391.05,"chg":2.0,"chg_pct":0.51,"prev":389.05,"mcap":1871000000000.0,"vol":70014461.0,"hi52":495.0,"lo52":278.0,"status":"POST_MKT","time":"2026-12-18","src":"Last NYSE Arca, VOL From CTA","ext_price":390.81,"ext_chg":-0.24,"ext_pct":-0.06,"ext_type":"POST_MKT","ext_time":"12/18/26 EST","ext_vol":29750693.0,"ext_src":"Last NYSE Arca, VOL From CTA","ccy":"USD","exch":"NASDAQ"},"1YD-DE":{"price":364.5,"chg":10.2,"chg_pct":2.88,"prev":354.3,"mcap":null,"vol":14930.0,"hi52":429.55,"lo52":254.55,"status":"REG_MKT","time":"2026-12-18","src":"Exchange","ext_price":null,"ext_chg":null,"ext_pct":null,"ext_type":null,"ext_time":null,"ext_vol":null,"ext_src":null,"ccy":"EUR","exch":"XETRA"},"TSM":{"price":355.06,"chg":-2.01,"chg_pct":-0.56,"prev":357.07,"mcap":1842000000000.0,"vol":11835959.0,"hi52":487.47,"lo52":291.21,"status":"POST_MKT","time":"2026-12-18","src":"Last NASDAQ LS, VOL From CTA","ext_price":357.0,"ext_chg":1.94,"ext_pct":0.55,"ext_type":"POST_MKT","ext_time":"12/18/26 EST","ext_vol":803893.0,"ext_src":"Last NASDAQ LS, VOL From CTA","ccy":"USD","exch":"NYSE"},"TSFA-FF":{"price":335.0,"chg":2.5,"chg_pct":0.75,"prev":335.0,"mcap":null,"vol":2253.0,"hi52":434.5,"lo52":234.5,"status":"REG_MKT","time":"2026-12-18","src":"Exchange","ext_price":null,"ext_chg":null,"ext_pct":null,"ext_type":null,"ext_time":null,"ext_vol":null,"ext_src":null,"ccy":"EUR","exch":"Frankfurt Stock Exchange"},"MU":{"price":806.37,"chg":-53.44,"chg_pct":-6.22,"prev":859.81,"mcap":1032999999999.9999,"vol":61464147.0,"hi52":1255.0,"lo52":268.29,"status":"POST_MKT","time":"2026-12-18","src":"Last NASDAQ LS, VOL From CTA","ext_price":804.3,"ext_chg":-2.07,"ext_pct":-0.26,"ext_type":"POST_MKT","ext_time":"12/18/26 EST","ext_vol":4655873.0,"ext_src":"Last NASDAQ LS, VOL From CTA","ccy":"USD","exch":"NASDAQ"},"MTE-DE":{"price":736.0,"chg":-44.0,"chg_pct":-5.64,"prev":780.0,"mcap":null,"vol":47846.0,"hi52":1102.6,"lo52":192.34,"status":"REG_MKT","time":"2026-12-18","src":"Exchange","ext_price":null,"ext_chg":null,"ext_pct":null,"ext_type":null,"ext_time":null,"ext_vol":null,"ext_src":null,"ccy":"EUR","exch":"XETRA"},"SKHY":{"price":132.26,"chg":-4.56,"chg_pct":-3.33,"prev":136.82,"mcap":934812000000.0,"vol":16265206.0,"hi52":199.87,"lo52":101.91,"status":"POST_MKT","time":"2026-12-18","src":"Last NASDAQ LS, VOL From CTA","ext_price":131.99,"ext_chg":-0.27,"ext_pct":-0.2,"ext_type":"POST_MKT","ext_time":"12/18/26 EST","ext_vol":2036281.0,"ext_src":"Last NASDAQ LS, VOL From CTA","ccy":"USD","exch":"NASDAQ"},"HY9H-FF":{"price":864.0,"chg":-30.0,"chg_pct":-3.36,"prev":864.0,"mcap":null,"vol":31353.0,"hi52":1725.0,"lo52":398.0,"status":"REG_MKT","time":"2026-12-18","src":"Exchange","ext_price":null,"ext_chg":null,"ext_pct":null,"ext_type":null,"ext_time":null,"ext_vol":null,"ext_src":null,"ccy":"EUR","exch":"Frankfurt Stock Exchange"},"SMSN-GB":{"price":3328.0,"chg":-94.0,"chg_pct":-2.75,"prev":3422.0,"mcap":884449280000.0,"vol":25289.0,"hi52":6055.0,"lo52":1728.0,"status":"REG_MKT","time":"2026-12-18","src":"Exchange","ext_price":null,"ext_chg":null,"ext_pct":null,"ext_type":null,"ext_time":null,"ext_vol":null,"ext_src":null,"ccy":"USD","exch":"London Stock Exchange"},"SSU-FF":{"price":3100.0,"chg":-150.0,"chg_pct":-4.62,"prev":3100.0,"mcap":null,"vol":357.0,"hi52":5300.0,"lo52":1480.0,"status":"REG_MKT","time":"2026-12-18","src":"Exchange","ext_price":null,"ext_chg":null,"ext_pct":null,"ext_type":null,"ext_time":null,"ext_vol":null,"ext_src":null,"ccy":"EUR","exch":"Frankfurt Stock Exchange"},"AMD":{"price":512.84,"chg":5.66,"chg_pct":1.12,"prev":507.18,"mcap":841102000000.0,"vol":28824811.0,"hi52":658.52,"lo52":188.22,"status":"POST_MKT","time":"2026-12-18","src":"Last NASDAQ LS, VOL From CTA","ext_price":514.52,"ext_chg":1.68,"ext_pct":0.33,"ext_type":"POST_MKT","ext_time":"12/18/26 EST","ext_vol":5228137.0,"ext_src":"Last NASDAQ LS, VOL From CTA","ccy":"USD","exch":"NASDAQ"},"AMD-DE":{"price":471.5,"chg":10.4,"chg_pct":2.26,"prev":461.1,"mcap":null,"vol":26361.0,"hi52":584.4,"lo52":162.14,"status":"REG_MKT","time":"2026-12-18","src":"Exchange","ext_price":null,"ext_chg":null,"ext_pct":null,"ext_type":null,"ext_time":null,"ext_vol":null,"ext_src":null,"ccy":"EUR","exch":"XETRA"},"ASML":{"price":1434.43,"chg":38.23,"chg_pct":2.74,"prev":1396.2,"mcap":556771000000.0,"vol":2203365.0,"hi52":1999.96,"lo52":1050.0,"status":"POST_MKT","time":"2026-12-18","src":"Last NASDAQ LS, VOL From CTA","ext_price":1436.0,"ext_chg":1.57,"ext_pct":0.11,"ext_type":"POST_MKT","ext_time":"12/18/26 EST","ext_vol":301122.0,"ext_src":"Last NASDAQ LS, VOL From CTA","ccy":"USD","exch":"NASDAQ"},"ASML-NL":{"price":1322.6,"chg":23.6,"chg_pct":1.82,"prev":1299.0,"mcap":513364000000.00006,"vol":2787851.0,"hi52":1741.0,"lo52":866.4,"status":"REG_MKT","time":"2026-12-18","src":"Exchange","ext_price":null,"ext_chg":null,"ext_pct":null,"ext_type":null,"ext_time":null,"ext_vol":null,"ext_src":null,"ccy":"EUR","exch":"Euronext Amsterdam"},"INTC":{"price":58.8,"chg":0.21,"chg_pct":0.36,"prev":58.59,"mcap":312522000000.0,"vol":131935151.0,"hi52":142.35,"lo52":34.95,"status":"POST_MKT","time":"2026-12-18","src":"Last NASDAQ LS, VOL From CTA","ext_price":58.86,"ext_chg":0.06,"ext_pct":0.1,"ext_type":"POST_MKT","ext_time":"12/18/26 EST","ext_vol":17395315.0,"ext_src":"Last NASDAQ LS, VOL From CTA","ccy":"USD","exch":"NASDAQ"},"INL-DE":{"price":53.77,"chg":-0.1,"chg_pct":-0.19,"prev":53.87,"mcap":null,"vol":74688.0,"hi52":123.8,"lo52":30.49,"status":"REG_MKT","time":"2026-12-18","src":"Exchange","ext_price":null,"ext_chg":null,"ext_pct":null,"ext_type":null,"ext_time":null,"ext_vol":null,"ext_src":null,"ccy":"EUR","exch":"XETRA"},"TXN":{"price":299.9,"chg":9.02,"chg_pct":3.1,"prev":290.88,"mcap":274040000000.00003,"vol":17985595.0,"hi52":334.03,"lo52":173.44,"status":"POST_MKT","time":"2026-12-18","src":"Last NYSE Arca, VOL From CTA","ext_price":300.4,"ext_chg":0.5,"ext_pct":0.17,"ext_type":"POST_MKT","ext_time":"12/18/26 EST","ext_vol":10968960.0,"ext_src":"Last NYSE Arca, VOL From CTA","ccy":"USD","exch":"NASDAQ"},"TII-DE":{"price":274.45,"chg":7.55,"chg_pct":2.83,"prev":266.9,"mcap":null,"vol":192.0,"hi52":291.5,"lo52":147.5,"status":"REG_MKT","time":"2026-12-18","src":"Exchange","ext_price":null,"ext_chg":null,"ext_pct":null,"ext_type":null,"ext_time":null,"ext_vol":null,"ext_src":null,"ccy":"EUR","exch":"XETRA"},".NDX":{"price":27826.762,"chg":420.467,"chg_pct":1.53,"prev":27406.295,"mcap":null,"vol":1390005097.0,"hi52":31361.37,"lo52":22841.42,"status":"REG_MKT","time":"2026-12-18","src":"Exchange","ext_price":null,"ext_chg":null,"ext_pct":null,"ext_type":null,"ext_time":null,"ext_vol":null,"ext_src":null,"ccy":"USD","exch":"NASDAQ"},"EXXT-DE":{"price":252.1,"chg":5.05,"chg_pct":2.04,"prev":247.05,"mcap":null,"vol":44827.0,"hi52":271.15,"lo52":195.6,"status":"REG_MKT","time":"2026-12-18","src":"Exchange","ext_price":null,"ext_chg":null,"ext_pct":null,"ext_type":null,"ext_time":null,"ext_vol":null,"ext_src":null,"ccy":"EUR","exch":"XETRA"},".SPX":{"price":7301.33,"chg":104.73,"chg_pct":1.46,"prev":7196.6,"mcap":null,"vol":null,"hi52":7844.52,"lo52":6316.91,"status":"REG_MKT","time":"2026-12-18","src":"Exchange","ext_price":null,"ext_chg":null,"ext_pct":null,"ext_type":null,"ext_time":null,"ext_vol":null,"ext_src":null,"ccy":"USD","exch":"INDEX"},"SXR8-DE":{"price":738.6,"chg":15.82,"chg_pct":2.19,"prev":722.78,"mcap":null,"vol":33118.0,"hi52":755.3,"lo52":595.6,"status":"REG_MKT","time":"2026-12-18","src":"Exchange","ext_price":null,"ext_chg":null,"ext_pct":null,"ext_type":null,"ext_time":null,"ext_vol":null,"ext_src":null,"ccy":"EUR","exch":"XETRA"},".MSCIWO":{"price":4662.01,"chg":60.67,"chg_pct":1.32,"prev":4601.34,"mcap":null,"vol":null,"hi52":5044.15,"lo52":4149.65,"status":"REG_MKT","time":"2026-12-18","src":"Exchange","ext_price":null,"ext_chg":null,"ext_pct":null,"ext_type":null,"ext_time":null,"ext_vol":null,"ext_src":null,"ccy":"USD","exch":"MSCI"},"EUNL-DE":{"price":130.16,"chg":2.45,"chg_pct":1.92,"prev":127.71,"mcap":null,"vol":207119.0,"hi52":132.41,"lo52":107.21,"status":"REG_MKT","time":"2026-12-18","src":"Exchange","ext_price":null,"ext_chg":null,"ext_pct":null,"ext_type":null,"ext_time":null,"ext_vol":null,"ext_src":null,"ccy":"EUR","exch":"XETRA"},".GDAXI":{"price":25464.88,"chg":289.37,"chg_pct":1.15,"prev":25175.51,"mcap":null,"vol":135661335.0,"hi52":27001.67,"lo52":21863.81,"status":"REG_MKT","time":"2026-12-18","src":"Exchange","ext_price":null,"ext_chg":null,"ext_pct":null,"ext_type":null,"ext_time":null,"ext_vol":null,"ext_src":null,"ccy":"EUR","exch":"XETRA"},"ANT":{"price":155.07,"chg":17.57,"chg_pct":12.78,"prev":137.5,"mcap":2073000000000.0,"vol":389993751.0,"hi52":155.99,"lo52":73.85,"status":"POST_MKT","time":"2026-12-18","src":"Last NASDAQ LS, VOL From CTA","ext_price":153.91,"ext_chg":-1.16,"ext_pct":-0.75,"ext_type":"POST_MKT","ext_time":"12/18/26 EST","ext_vol":169183399.0,"ext_src":"Last NASDAQ LS, VOL From CTA","ccy":"USD","exch":"NASDAQ"},"1ANT-DE":{"price":133.8,"chg":8.18,"chg_pct":6.51,"prev":125.62,"mcap":null,"vol":105510.0,"hi52":135.0,"lo52":67.98,"status":"REG_MKT","time":"2026-12-18","src":"Exchange","ext_price":null,"ext_chg":null,"ext_pct":null,"ext_type":null,"ext_time":null,"ext_vol":null,"ext_src":null,"ccy":"EUR","exch":"XETRA"},"BE":{"price":212.87,"chg":0.66,"chg_pct":0.31,"prev":212.21,"mcap":62936000000.0,"vol":9674140.0,"hi52":351.28,"lo52":84.14,"status":"POST_MKT","time":"2026-12-18","src":"Last NYSE Arca, VOL From CTA","ext_price":213.76,"ext_chg":0.89,"ext_pct":0.42,"ext_type":"POST_MKT","ext_time":"12/18/26 EST","ext_vol":462466.0,"ext_src":"Last NYSE Arca, VOL From CTA","ccy":"USD","exch":"NYSE"},"1ZB-DE":{"price":197.4,"chg":-2.6,"chg_pct":-1.3,"prev":200.0,"mcap":null,"vol":6866.0,"hi52":306.5,"lo52":66.05,"status":"REG_MKT","time":"2026-12-18","src":"Exchange","ext_price":null,"ext_chg":null,"ext_pct":null,"ext_type":null,"ext_time":null,"ext_vol":null,"ext_src":null,"ccy":"EUR","exch":"XETRA"},"KO":{"price":93.38,"chg":0.59,"chg_pct":0.64,"prev":92.79,"mcap":401712000000.0,"vol":30251646.0,"hi52":100.56,"lo52":67.27,"status":"POST_MKT","time":"2026-12-18","src":"Last NASDAQ LS, VOL From CTA","ext_price":93.46,"ext_chg":0.08,"ext_pct":0.09,"ext_type":"POST_MKT","ext_time":"12/18/26 EST","ext_vol":10212146.0,"ext_src":"Last NASDAQ LS, VOL From CTA","ccy":"USD","exch":"NYSE"},"CCC3-DE":{"price":88.03,"chg":1.35,"chg_pct":1.56,"prev":86.68,"mcap":null,"vol":6878.0,"hi52":91.22,"lo52":57.77,"status":"REG_MKT","time":"2026-12-18","src":"Exchange","ext_price":null,"ext_chg":null,"ext_pct":null,"ext_type":null,"ext_time":null,"ext_vol":null,"ext_src":null,"ccy":"EUR","exch":"XETRA"},"COST":{"price":1041.02,"chg":21.32,"chg_pct":2.09,"prev":1019.7,"mcap":461977000000.0,"vol":3810544.0,"hi52":1118.45,"lo52":823.66,"status":"POST_MKT","time":"2026-12-18","src":"Last NYSE Arca, VOL From CTA","ext_price":1040.31,"ext_chg":-0.71,"ext_pct":-0.07,"ext_type":"POST_MKT","ext_time":"12/18/26 EST","ext_vol":1400753.0,"ext_src":"Last NYSE Arca, VOL From CTA","ccy":"USD","exch":"NASDAQ"},"CTO-DE":{"price":973.7,"chg":23.3,"chg_pct":2.45,"prev":950.4,"mcap":null,"vol":101.0,"hi52":1031.2,"lo52":702.86,"status":"REG_MKT","time":"2026-12-18","src":"Exchange","ext_price":null,"ext_chg":null,"ext_pct":null,"ext_type":null,"ext_time":null,"ext_vol":null,"ext_src":null,"ccy":"EUR","exch":"XETRA"},"WMT":{"price":121.78,"chg":1.66,"chg_pct":1.38,"prev":120.12,"mcap":964311000000.0,"vol":39104109.0,"hi52":135.16,"lo52":102.15,"status":"POST_MKT","time":"2026-12-18","src":"Last NASDAQ LS, VOL From CTA","ext_price":121.75,"ext_chg":-0.03,"ext_pct":-0.02,"ext_type":"POST_MKT","ext_time":"12/18/26 EST","ext_vol":27495642.0,"ext_src":"Last NASDAQ LS, VOL From CTA","ccy":"USD","exch":"NASDAQ"},"WMT-DE":{"price":114.66,"chg":3.26,"chg_pct":2.93,"prev":111.4,"mcap":null,"vol":1750.0,"hi52":122.24,"lo52":87.5,"status":"REG_MKT","time":"2026-12-18","src":"Exchange","ext_price":null,"ext_chg":null,"ext_pct":null,"ext_type":null,"ext_time":null,"ext_vol":null,"ext_src":null,"ccy":"EUR","exch":"XETRA"},"V":{"price":428.21,"chg":4.57,"chg_pct":1.08,"prev":423.64,"mcap":793424000000.0,"vol":11545272.0,"hi52":442.23,"lo52":293.89,"status":"POST_MKT","time":"2026-12-18","src":"Last NASDAQ LS, VOL From CTA","ext_price":429.75,"ext_chg":1.54,"ext_pct":0.36,"ext_type":"POST_MKT","ext_time":"12/18/26 EST","ext_vol":2304382.0,"ext_src":"Last NASDAQ LS, VOL From CTA","ccy":"USD","exch":"NYSE"},"3V64-DE":{"price":403.45,"chg":10.05,"chg_pct":2.55,"prev":393.4,"mcap":null,"vol":1163.0,"hi52":405.55,"lo52":253.05,"status":"REG_MKT","time":"2026-12-18","src":"Exchange","ext_price":null,"ext_chg":null,"ext_pct":null,"ext_type":null,"ext_time":null,"ext_vol":null,"ext_src":null,"ccy":"EUR","exch":"XETRA"},"MA":{"price":654.8,"chg":9.03,"chg_pct":1.4,"prev":645.77,"mcap":570446000000.0,"vol":6343875.0,"hi52":682.16,"lo52":464.52,"status":"POST_MKT","time":"2026-12-18","src":"Last NASDAQ LS, VOL From CTA","ext_price":655.0,"ext_chg":0.2,"ext_pct":0.03,"ext_type":"POST_MKT","ext_time":"12/18/26 EST","ext_vol":1531154.0,"ext_src":"Last NASDAQ LS, VOL From CTA","ccy":"USD","exch":"NYSE"},"M4I-DE":{"price":617.8,"chg":16.8,"chg_pct":2.8,"prev":601.0,"mcap":null,"vol":334.0,"hi52":627.8,"lo52":400.7,"status":"REG_MKT","time":"2026-12-18","src":"Exchange","ext_price":null,"ext_chg":null,"ext_pct":null,"ext_type":null,"ext_time":null,"ext_vol":null,"ext_src":null,"ccy":"EUR","exch":"XETRA"},"BTC-USD":{"price":46656.0,"chg_pct":-1.1537820459245223,"mcap":938979466409.2244,"ccy":"USD","status":"24/7"},"BTC-EUR":{"price":43704.0,"chg_pct":-1.2180035780852778,"mcap":879570235569.5127,"ccy":"EUR","status":"24/7"},"ETH-USD":{"price":1548.16,"chg_pct":-0.5544571307097956,"mcap":189376508532.87976,"ccy":"USD","status":"24/7"},"ETH-EUR":{"price":1450.21,"chg_pct":-0.6190680512064545,"mcap":177394656838.00446,"ccy":"EUR","status":"24/7"}}}};
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
 
 const GROUPS = [
-  {id: 'mag7', title: 'Mag 7', desc: 'Apple, Microsoft, Alphabet, Amazon, NVIDIA, Meta, Tesla'},
-  {id: 'neoclouds', title: 'Neoclouds', desc: 'AI cloud & compute infrastructure operators'},
-  {id: 'semis', title: 'Top 10 Semiconductors', desc: 'Ranked dynamically by live market capitalization', ranked: true},
-  {id: 'indexes', title: 'Indexes & Crypto', desc: 'Major equity benchmarks plus Bitcoin and Ethereum'},
-  {id: 'other_ai', title: 'Other AI Stocks', desc: 'Anthropic (NASDAQ: ANT / XETRA: 1ANT) & Bloom Energy'},
-  {id: 'consumer', title: 'Consumer Basket', desc: 'Coca-Cola, Costco, Walmart, Visa, Mastercard'},
+  {id: 'mag7', title: 'Mag 7', desc: 'US Mega-Cap Tech'},
+  {id: 'neoclouds', title: 'Neoclouds', desc: 'AI Compute Infrastructure'},
+  {id: 'semis', title: 'Top 10 Semiconductors', desc: 'Ranked by Market Cap', ranked: true},
+  {id: 'indexes', title: 'Indexes & Crypto', desc: 'Benchmarks · BTC · ETH'},
+  {id: 'other_ai', title: 'Other AI Stocks', desc: 'Anthropic & Bloom Energy'},
+  {id: 'consumer', title: 'Consumer Basket', desc: 'Global Consumer Leaders'},
 ];
 
 const STATE = {
   tab: (location.hash === '#eur' || (!location.hash && localStorage.getItem('mkt_tab') === 'eur')) ? 'eur' : 'usd',
+  theme: localStorage.getItem('mkt_theme') || 'dark',
   quotes: JSON.parse(JSON.stringify((BOOT && BOOT.snapshot && BOOT.snapshot.quotes) || {})),
   fx: Object.assign({}, (BOOT && BOOT.snapshot && BOOT.snapshot.fx) || {USD_EUR: 0.934, EUR_USD: 1.07, KRW_EUR: 0.000694}),
   krx: Object.assign({}, (BOOT && BOOT.snapshot && BOOT.snapshot.krx) || {}),
@@ -271,6 +380,19 @@ const STATE = {
 };
 
 const CATALOG = (BOOT && BOOT.catalog) || [];
+
+// Apply theme immediately
+function applyTheme(th) {
+  STATE.theme = th;
+  document.documentElement.dataset.theme = th;
+  localStorage.setItem('mkt_theme', th);
+  const mt = $('meta-theme');
+  if (mt) mt.content = th === 'dark' ? '#000000' : '#f2f2f7';
+  const bt = $('btn-theme');
+  if (bt) bt.textContent = th === 'dark' ? '☀' : '☾';
+}
+applyTheme(STATE.theme);
+$('today-date').textContent = new Date().toLocaleDateString('en-GB', {day: 'numeric', month: 'long'});
 
 // --- Formatters ---
 function parseNum(v) {
@@ -299,6 +421,11 @@ function fmtPrice(v, ccy, unit) {
 function fmtChg(v) {
   if (v == null) return '–';
   return (v > 0 ? '+' : '') + v.toFixed(2) + '%';
+}
+function fmtRet(v) {
+  if (v == null) return '–';
+  const d = Math.abs(v) >= 100 ? 0 : 1;
+  return (v > 0 ? '+' : '') + v.toFixed(d) + '%';
 }
 function fmtAbs(v, ccy, unit) {
   if (v == null) return '';
@@ -334,7 +461,6 @@ function getUsdMcap(item) {
   if (eq && eq.mcap && STATE.fx.EUR_USD) return eq.mcap * STATE.fx.EUR_USD;
   return null;
 }
-
 function getTabMcap(item, tab) {
   if (item.kind === 'index') return null;
   if (item.kind === 'crypto') {
@@ -349,7 +475,7 @@ function getTabMcap(item, tab) {
   return tab === 'eur' ? usdCap * (STATE.fx.USD_EUR || 0.93) : usdCap;
 }
 
-// --- Live Fetchers (direct browser CORS) ---
+// --- Live Quote Fetchers ---
 async function fetchCnbcBatch(symbols) {
   const uniq = [...new Set(symbols)];
   const out = {};
@@ -380,9 +506,14 @@ async function fetchCnbcBatch(symbols) {
         lo52: parseNum(q.yrloprice),
         status: q.curmktstatus,
         time: q.last_time,
+        src: q.source,
         ext_price: parseNum(ext.last),
+        ext_chg: parseNum(ext.change),
         ext_pct: parseNum(ext.change_pct),
         ext_type: ext.type,
+        ext_time: ext.last_timedate || ext.last_time,
+        ext_vol: parseNum(ext.volume),
+        ext_src: ext.source,
         ccy: q.currencyCode,
         exch: q.exchange,
       };
@@ -410,7 +541,6 @@ async function fetchCryptoLive() {
     }
     if (Object.keys(out).length) return out;
   } catch (_) {}
-  // Fallback: Kraken
   const res = await fetch('https://api.kraken.com/0/public/Ticker?pair=XXBTZUSD,XXBTZEUR,XETHZUSD,XETHZEUR');
   if (!res.ok) throw new Error('Kraken ' + res.status);
   const d = await res.json();
@@ -449,7 +579,6 @@ async function refreshLive() {
   refreshing = true;
   const btn = $('btn-refresh');
   btn.disabled = true;
-  btn.textContent = '↻ Updating…';
 
   const cnbcSyms = [];
   for (const it of CATALOG) {
@@ -476,7 +605,6 @@ async function refreshLive() {
     STATE.fx = rFx.value;
   }
 
-  // Recompute Samsung GDR mcap
   const smsn = STATE.quotes['SMSN-GB'];
   if (smsn && smsn.price && !smsn.mcap) smsn.mcap = smsn.price * 265760000;
 
@@ -486,19 +614,134 @@ async function refreshLive() {
   }
   refreshing = false;
   btn.disabled = false;
-  btn.textContent = '↻ Refresh';
   renderAll();
+}
+
+// --- History & Multi-Year Returns (Fetched ONLY on click) ---
+function parseCnbcBars(bars) {
+  return (bars || []).map(b => {
+    const ts = b.tradeTimeinMills || Date.parse(b.tradeTime);
+    const val = parseFloat(b.close);
+    return (Number.isFinite(ts) && Number.isFinite(val)) ? [ts, val] : null;
+  }).filter(Boolean).sort((a, b) => a[0] - b[0]);
+}
+
+async function fetchRawHistory(item, tab, key) {
+  // key: '1D' | '5D' | '1M' | '1Y' | '5Y'
+  const spec = item[tab];
+  const ck = `${spec.sym}|raw|${key}`;
+  if (STATE.chartCache.has(ck)) return STATE.chartCache.get(ck);
+
+  let pts = [];
+  if (item.kind === 'crypto') {
+    const pairMap = {'BTC-USD': 'XXBTZUSD', 'BTC-EUR': 'XXBTZEUR', 'ETH-USD': 'XETHZUSD', 'ETH-EUR': 'XETHZEUR'};
+    const pair = pairMap[spec.sym];
+    const ivMap = {'1D': 15, '5D': 60, '1M': 240, '1Y': 1440, '5Y': 10080};
+    const iv = ivMap[key] || 1440;
+    const res = await fetch(`https://api.kraken.com/0/public/OHLC?pair=${pair}&interval=${iv}`);
+    if (res.ok) {
+      const d = await res.json();
+      const rows = (d.result && d.result[pair]) || [];
+      pts = rows.map(r => [r[0] * 1000, parseFloat(r[4])]).filter(p => Number.isFinite(p[1]));
+      const now = Date.now();
+      const cutMap = {'1D': 1, '5D': 5, '1M': 30};
+      if (cutMap[key]) {
+        const since = now - cutMap[key] * 864e5;
+        pts = pts.filter(p => p[0] >= since);
+      }
+    }
+  } else {
+    const res = await fetch(`https://ts-api.cnbc.com/harmony/app/charts/${key}.json?symbol=${encodeURIComponent(spec.sym)}`);
+    if (res.ok) {
+      const d = await res.json();
+      pts = parseCnbcBars(d.barData && d.barData.priceBars);
+    }
+  }
+  STATE.chartCache.set(ck, pts);
+  return pts;
+}
+
+function sliceSince(pts, sinceMs) {
+  if (!pts.length) return [];
+  const filtered = pts.filter(p => p[0] >= sinceMs);
+  return filtered.length >= 2 ? filtered : pts;
+}
+
+function calcReturn(pts, targetMs, livePrice, maxGapDays) {
+  if (!pts || pts.length < 2) return null;
+  // Require history to reach close enough to targetMs (so new IPOs don't show fake 3Y/5Y)
+  if (pts[0][0] > targetMs + maxGapDays * 864e5) return null;
+  // Find bar closest to (or just before/at) targetMs
+  let base = pts[0][1];
+  for (let i = 0; i < pts.length; i++) {
+    if (pts[i][0] <= targetMs) base = pts[i][1];
+    else {
+      if (i === 0) base = pts[0][1];
+      break;
+    }
+  }
+  const cur = livePrice != null ? livePrice : pts[pts.length - 1][1];
+  if (!base || !cur) return null;
+  return (cur - base) / base * 100;
+}
+
+async function getSeriesForRange(item, tab, rangeKey) {
+  const now = Date.now();
+  const yr = new Date().getFullYear();
+  if (rangeKey === '1D' || rangeKey === '5D' || rangeKey === '1M') {
+    return fetchRawHistory(item, tab, rangeKey);
+  }
+  if (rangeKey === 'YTD') {
+    const pts = await fetchRawHistory(item, tab, '1Y');
+    const jan1 = Date.UTC(yr, 0, 1);
+    // Include last trading day of previous year as baseline if present
+    let startIdx = pts.findIndex(p => p[0] >= jan1);
+    if (startIdx > 0) startIdx -= 1;
+    return startIdx >= 0 ? pts.slice(startIdx) : pts;
+  }
+  if (rangeKey === '1Y') {
+    const pts = await fetchRawHistory(item, tab, '1Y');
+    return sliceSince(pts, now - 365 * 864e5);
+  }
+  if (rangeKey === '3Y') {
+    const pts = await fetchRawHistory(item, tab, '5Y');
+    return sliceSince(pts, now - 3 * 365.25 * 864e5);
+  }
+  if (rangeKey === '5Y') {
+    const pts = await fetchRawHistory(item, tab, '5Y');
+    return sliceSince(pts, now - 5 * 365.25 * 864e5);
+  }
+  return [];
+}
+
+async function computeAllReturns(item, tab) {
+  const spec = item[tab];
+  const q = STATE.quotes[spec.sym] || {};
+  const livePrice = q.price;
+  const now = Date.now();
+  const yr = new Date().getFullYear();
+  const ytdTarget = Date.UTC(yr, 0, 1);
+
+  const [p1y, p5y] = await Promise.all([
+    fetchRawHistory(item, tab, '1Y').catch(() => []),
+    fetchRawHistory(item, tab, '5Y').catch(() => []),
+  ]);
+
+  return {
+    YTD: calcReturn(p1y, ytdTarget, livePrice, 14),
+    '1Y': calcReturn(p1y, now - 365 * 864e5, livePrice, 21),
+    '3Y': calcReturn(p5y, now - 3 * 365.25 * 864e5, livePrice, 35),
+    '5Y': calcReturn(p5y, now - 5 * 365.25 * 864e5, livePrice, 45),
+  };
 }
 
 // --- Rendering ---
 function renderStatus() {
-  const b = $('badge');
-  b.textContent = STATE.live ? 'LIVE' : 'SNAP';
-  b.classList.toggle('snap', !STATE.live);
+  const dot = $('dot');
+  dot.classList.toggle('snap', !STATE.live);
   const t = STATE.lastTime ? new Date(STATE.lastTime) : null;
-  const ts = t && !isNaN(t) ? t.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', second: '2-digit'}) : '–';
-  const dt = t && !isNaN(t) ? t.toLocaleDateString('en-GB', {day: 'numeric', month: 'short'}) : '';
-  $('updated').textContent = (STATE.live ? 'Live ' : 'Snapshot ') + ts + (dt ? ' · ' + dt : '');
+  const ts = t && !isNaN(t) ? t.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}) : '–';
+  $('updated').textContent = (STATE.live ? 'Live ' : 'Snap ') + ts;
 
   $('tab-usd').classList.toggle('on', STATE.tab === 'usd');
   $('tab-eur').classList.toggle('on', STATE.tab === 'eur');
@@ -517,12 +760,12 @@ function renderOverview() {
     const q = STATE.quotes[spec.sym] || {};
     return {
       h: label || (tab === 'eur' && it.kind === 'index' && spec.unit !== 'pts' ? `${it.name} (${spec.disp})` : it.name),
-      r: fmtPrice(q.price, ccy, spec.unit),
-      s: `<span class="${clsChg(q.chg_pct)}">${fmtChg(q.chg_pct)}</span> · ${spec.exch}`,
+      v: fmtPrice(q.price, ccy, spec.unit),
+      s: fmtChg(q.chg_pct),
+      c: clsChg(q.chg_pct),
     };
   };
 
-  // Mag 7 combined market cap
   const m7 = CATALOG.filter(x => x.group === 'mag7').reduce((a, it) => a + (getTabMcap(it, tab) || 0), 0);
   const fx = STATE.fx;
   const tiles = [
@@ -530,19 +773,11 @@ function renderOverview() {
     pick('SPX'),
     pick('DAX', 'DAX'),
     pick('BTC', 'Bitcoin'),
-    {
-      h: 'EUR / USD (ECB)',
-      r: fx.EUR_USD ? fx.EUR_USD.toFixed(4) : '–',
-      s: fx.USD_EUR ? `1 USD = €${fx.USD_EUR.toFixed(4)}` + (fx.date ? ` · ${fx.date}` : '') : 'ECB reference',
-    },
-    {
-      h: 'Mag 7 Combined Cap',
-      r: fmtCap(m7, ccy),
-      s: `7 mega-cap tech stocks · ${ccy}`,
-    },
+    {h: 'EUR / USD', v: fx.EUR_USD ? fx.EUR_USD.toFixed(4) : '–', s: fx.USD_EUR ? `1 USD = €${fx.USD_EUR.toFixed(3)}` : 'ECB', c: 'fl'},
+    {h: 'Mag 7 Cap', v: fmtCap(m7, ccy), s: `7 stocks · ${ccy}`, c: 'fl'},
   ].filter(Boolean);
 
-  $('tiles').innerHTML = tiles.map(t => `<li class="tile"><h3>${t.h}</h3><div class="reading">${t.r}</div><div class="sub">${t.s}</div></li>`).join('');
+  $('tiles').innerHTML = tiles.map(t => `<li class="stile"><h3>${t.h}</h3><div class="val">${t.v}</div><div class="sub ${t.c}">${t.s}</div></li>`).join('');
 }
 
 function renderGroups() {
@@ -558,13 +793,12 @@ function renderGroups() {
     }
 
     const sec = document.createElement('section');
+    sec.className = 'grp';
     sec.id = g.id;
-    sec.innerHTML = `<div class="sec-head"><h2>${g.title}</h2><p>${g.desc}</p></div>`;
+    sec.innerHTML = `<div class="grp-head"><h2>${g.title}</h2><p>${g.desc}</p></div>`;
 
-    const tbl = document.createElement('table');
-    tbl.className = 'qt';
-    tbl.innerHTML = `<thead><tr><th>Instrument</th><th>Price</th><th>Day</th><th>Mkt Cap</th></tr></thead><tbody></tbody>`;
-    const tb = tbl.querySelector('tbody');
+    const card = document.createElement('div');
+    card.className = 'card';
 
     items.forEach((it, idx) => {
       const spec = it[tab];
@@ -572,83 +806,59 @@ function renderGroups() {
       const mcap = getTabMcap(it, tab);
       const isOpen = STATE.openId === it.id;
 
-      let extNote = '';
-      if (q.ext_price != null && (q.status === 'PRE_MKT' || q.status === 'POST_MKT')) {
-        const lbl = q.status === 'PRE_MKT' ? 'Pre' : 'AH';
-        extNote = `<span class="ext">${lbl} ${fmtPrice(q.ext_price, ccy, spec.unit)} (${fmtChg(q.ext_pct)})</span>`;
-      }
-      // Korea exchange KRW->EUR note for SK Hynix in EUR tab
-      let krxNote = '';
-      if (tab === 'eur' && spec.krx && STATE.krx[spec.krx] && STATE.fx.KRW_EUR) {
-        const k = STATE.krx[spec.krx];
-        const eurEq = k.price_krw * STATE.fx.KRW_EUR;
-        krxNote = ` · KRX ≈ €${eurEq.toFixed(0)}`;
+      // US Extended Hours (After-Hours / Pre-Market)
+      let extHtml = '';
+      if (tab === 'usd' && q.ext_price != null && (q.ext_type === 'POST_MKT' || q.ext_type === 'PRE_MKT' || q.status === 'POST_MKT' || q.status === 'PRE_MKT')) {
+        const lbl = (q.ext_type === 'PRE_MKT' || q.status === 'PRE_MKT') ? 'Pre' : 'AH';
+        extHtml = `<div class="ext-line">${lbl} ${fmtPrice(q.ext_price, ccy, spec.unit)} <span class="${clsChg(q.ext_pct)}">${fmtChg(q.ext_pct)}</span></div>`;
       }
 
-      const tr = document.createElement('tr');
-      tr.className = 'row' + (isOpen ? ' open' : '');
-      tr.dataset.id = it.id;
-      tr.innerHTML = `
-        <td>
-          <div class="nm">${g.ranked ? `<span class="rk">#${idx + 1}</span>` : ''}<span class="co">${it.name}</span></div>
-          <span class="tk">${spec.disp} · ${spec.exch}${krxNote}${extNote}</span>
-        </td>
-        <td class="pr">${fmtPrice(q.price, ccy, spec.unit)}</td>
-        <td class="chg ${clsChg(q.chg_pct)}">${fmtChg(q.chg_pct)}${q.chg != null ? `<small>${fmtAbs(q.chg, ccy, spec.unit)}</small>` : ''}</td>
-        <td class="mc">${fmtCap(mcap, ccy)}</td>
+      // Korea KRX -> EUR reference on SK Hynix in EUR tab
+      let krxSub = '';
+      if (tab === 'eur' && spec.krx && STATE.krx[spec.krx] && STATE.fx.KRW_EUR) {
+        const eurEq = STATE.krx[spec.krx].price_krw * STATE.fx.KRW_EUR;
+        krxSub = ` · KRX ≈ €${eurEq.toFixed(0)}`;
+      }
+
+      const row = document.createElement('div');
+      row.className = 'row' + (isOpen ? ' open' : '');
+      row.innerHTML = `
+        <div class="row-l">
+          <div class="sym-line">
+            ${g.ranked ? `<span class="rk">#${idx + 1}</span>` : ''}
+            <span class="sym">${spec.disp}</span>
+            <span class="exch">${spec.exch}</span>
+          </div>
+          <div class="name-line">${it.name}${mcap ? ` <span class="mcap">· ${fmtCap(mcap, ccy)}</span>` : ''}${krxSub}</div>
+        </div>
+        <div class="row-r">
+          <div class="price-line">
+            <span class="price">${fmtPrice(q.price, ccy, spec.unit)}</span>
+            <span class="pill ${clsChg(q.chg_pct)}">${fmtChg(q.chg_pct)}</span>
+          </div>
+          ${extHtml}
+        </div>
       `;
-      tr.addEventListener('click', () => {
+      row.addEventListener('click', () => {
         STATE.openId = (STATE.openId === it.id) ? null : it.id;
         renderGroups();
       });
-      tb.appendChild(tr);
+      card.appendChild(row);
 
       if (isOpen) {
-        const dtr = document.createElement('tr');
-        dtr.className = 'detail';
-        dtr.innerHTML = `<td colspan="4"><div class="det-box" id="det-${it.id}"></div></td>`;
-        tb.appendChild(dtr);
-        requestAnimationFrame(() => mountDetail(it, dtr.querySelector('.det-box')));
+        const det = document.createElement('div');
+        det.className = 'detail';
+        card.appendChild(det);
+        requestAnimationFrame(() => mountDetail(it, det));
       }
     });
 
-    sec.appendChild(tbl);
+    sec.appendChild(card);
     wrap.appendChild(sec);
   }
 }
 
-// --- Detail Drawer + Live Chart ---
-async function loadChartSeries(item, tab, rangeKey) {
-  const spec = item[tab];
-  const cacheKey = `${spec.sym}|${rangeKey}`;
-  if (STATE.chartCache.has(cacheKey)) return STATE.chartCache.get(cacheKey);
-
-  let pts = [];
-  if (item.kind === 'crypto') {
-    const daysMap = {'1D': '1', '7D': '7', '1M': '30', '1Y': '365'};
-    const days = daysMap[rangeKey] || '30';
-    const vs = tab === 'eur' ? 'eur' : 'usd';
-    const res = await fetch(`https://api.coingecko.com/api/v3/coins/${item.cg}/market_chart?vs_currency=${vs}&days=${days}`);
-    if (res.ok) {
-      const d = await res.json();
-      pts = (d.prices || []).map(([t, p]) => [t, p]);
-    }
-  } else {
-    const res = await fetch(`https://ts-api.cnbc.com/harmony/app/charts/${rangeKey}.json?symbol=${encodeURIComponent(spec.sym)}`);
-    if (res.ok) {
-      const d = await res.json();
-      const bars = (d.barData && d.barData.priceBars) || [];
-      pts = bars.map(b => {
-        const ts = b.tradeTimeinMills || Date.parse(b.tradeTime);
-        const val = parseFloat(b.close);
-        return (Number.isFinite(ts) && Number.isFinite(val)) ? [ts, val] : null;
-      }).filter(Boolean);
-    }
-  }
-  STATE.chartCache.set(cacheKey, pts);
-  return pts;
-}
-
+// --- Apple-Stocks-style SVG Area Chart ---
 function el(tag, a = {}, p) {
   const e = document.createElementNS(NS, tag);
   for (const k in a) e.setAttribute(k, a[k]);
@@ -665,16 +875,38 @@ function niceTicks(lo, hi, n) {
   return out;
 }
 
-function drawMiniChart(box, pts, ccy, unit, rangeKey) {
+function drawChart(box, retEl, pts, ccy, unit, rangeKey) {
   box.innerHTML = '';
   if (!pts || pts.length < 2) {
-    box.innerHTML = '<div class="empty-msg">No intraday bars available right now (market may be closed). Try 1M or 1Y.</div>';
+    retEl.innerHTML = `<span class="fl">No bars for ${rangeKey}</span>`;
+    box.innerHTML = '<div class="empty-msg">No intraday bars available right now (market may be closed). Try 1M, YTD, or 1Y.</div>';
     return;
   }
+
+  const first = pts[0][1], last = pts[pts.length - 1][1];
+  const diff = last - first, pct = first ? (diff / first * 100) : 0;
+  const isUp = diff >= 0;
+  const strokeColor = isUp ? (STATE.theme === 'dark' ? '#30d158' : '#1e8e3e') : (STATE.theme === 'dark' ? '#ff453a' : '#d93025');
+  const gridColor = STATE.theme === 'dark' ? 'rgba(255,255,255,.08)' : 'rgba(0,0,0,.08)';
+  const refColor = STATE.theme === 'dark' ? 'rgba(255,255,255,.22)' : 'rgba(0,0,0,.22)';
+
+  const setHeader = (v, ts) => {
+    const d = v - first, p = first ? (d / first * 100) : 0;
+    const dt = ts ? new Date(ts).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'}) : rangeKey;
+    retEl.innerHTML = `<span class="${clsChg(p)}">${fmtAbs(d, ccy, unit)} (${fmtChg(p)})</span><small>${dt}</small>`;
+  };
+  setHeader(last, null);
+
   const W = Math.max(280, Math.round(box.clientWidth || 560));
-  const H = W < 520 ? 175 : 200;
-  const ml = 54, mr = 10, mt = 10, mb = 24;
+  const H = W < 520 ? 180 : 210;
+  const ml = 54, mr = 8, mt = 10, mb = 22;
   const s = el('svg', {viewBox: `0 0 ${W} ${H}`}, box);
+
+  const gid = 'g' + Math.random().toString(36).slice(2, 8);
+  const defs = el('defs', {}, s);
+  const lg = el('linearGradient', {id: gid, x1: '0', y1: '0', x2: '0', y2: '1'}, defs);
+  el('stop', {offset: '0%', 'stop-color': strokeColor, 'stop-opacity': '0.26'}, lg);
+  el('stop', {offset: '100%', 'stop-color': strokeColor, 'stop-opacity': '0.0'}, lg);
 
   const xs = pts.map(p => p[0]);
   const ys = pts.map(p => p[1]);
@@ -689,29 +921,34 @@ function drawMiniChart(box, pts, ccy, unit, rangeKey) {
   const Y = v => H - mb - (v - y0) / (y1 - y0) * (H - mb - mt);
 
   tk.forEach(v => {
-    el('line', {x1: ml, x2: W - mr, y1: Y(v), y2: Y(v), stroke: v === y0 ? '#000' : '#e6e6e6'}, s);
-    const t = el('text', {x: ml - 6, y: Y(v) + 4, 'text-anchor': 'end'}, s);
+    el('line', {x1: ml, x2: W - mr, y1: Y(v), y2: Y(v), stroke: gridColor}, s);
+    const t = el('text', {x: ml - 6, y: Y(v) + 3.5, 'text-anchor': 'end'}, s);
     t.textContent = fmtPrice(v, ccy, unit);
   });
 
+  // Reference baseline at start price
+  el('line', {x1: ml, x2: W - mr, y1: Y(first), y2: Y(first), stroke: refColor, 'stroke-dasharray': '3 3'}, s);
+
   const nx = Math.max(2, Math.min(5, Math.floor((W - ml - mr) / 85) + 1));
   const isIntraday = rangeKey === '1D';
+  const showYear = rangeKey === '3Y' || rangeKey === '5Y';
   for (let i = 0; i < nx; i++) {
     const t = x0 + (x1 - x0) * i / (nx - 1);
-    el('line', {x1: X(t), x2: X(t), y1: H - mb, y2: H - mb + 4, stroke: '#000'}, s);
-    const lb = el('text', {x: X(t), y: H - 6, 'text-anchor': i === 0 ? 'start' : i === nx - 1 ? 'end' : 'middle'}, s);
+    const lb = el('text', {x: X(t), y: H - 5, 'text-anchor': i === 0 ? 'start' : i === nx - 1 ? 'end' : 'middle'}, s);
     lb.textContent = isIntraday
       ? new Date(t).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})
-      : new Date(t).toLocaleDateString('en-GB', {day: 'numeric', month: 'short'});
+      : new Date(t).toLocaleDateString('en-GB', showYear ? {month: 'short', year: '2-digit'} : {day: 'numeric', month: 'short'});
   }
 
-  const dPath = pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join('');
-  el('path', {d: dPath, fill: 'none', stroke: '#000', 'stroke-width': 1.7, 'stroke-linejoin': 'round'}, s);
+  const lineD = pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join('');
+  const areaD = lineD + `L${X(xs[xs.length - 1]).toFixed(1)},${(H - mb).toFixed(1)}L${X(xs[0]).toFixed(1)},${(H - mb).toFixed(1)}Z`;
+  el('path', {d: areaD, fill: `url(#${gid})`}, s);
+  el('path', {d: lineD, fill: 'none', stroke: strokeColor, 'stroke-width': 2, 'stroke-linejoin': 'round'}, s);
 
-  // Interactive hover / touch cursor
+  // Interactive cursor
   const g = el('g', {style: 'display:none'}, s);
-  const vl = el('line', {y1: mt, y2: H - mb, stroke: '#000', 'stroke-dasharray': '2 2'}, g);
-  const dot = el('circle', {r: 3.2, fill: '#fff', stroke: '#000', 'stroke-width': 1.5}, g);
+  const vl = el('line', {y1: mt, y2: H - mb, stroke: refColor, 'stroke-dasharray': '2 2'}, g);
+  const dot = el('circle', {r: 4, fill: strokeColor, stroke: STATE.theme === 'dark' ? '#000' : '#fff', 'stroke-width': 2}, g);
   const tip = document.createElement('div');
   tip.className = 'tip';
   tip.hidden = true;
@@ -727,15 +964,15 @@ function drawMiniChart(box, pts, ccy, unit, rangeKey) {
       if (dist < bd) { bd = dist; bi = i; }
     }
     const [t, v] = pts[bi];
-    const first = pts[0][1];
-    const pct = first ? ((v - first) / first * 100) : null;
+    const p = first ? ((v - first) / first * 100) : null;
     g.style.display = '';
     vl.setAttribute('x1', X(t)); vl.setAttribute('x2', X(t));
     dot.setAttribute('cx', X(t)); dot.setAttribute('cy', Y(v));
+    setHeader(v, t);
     const dtStr = isIntraday
       ? new Date(t).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})
       : new Date(t).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'});
-    tip.innerHTML = `<b>${dtStr}</b><br>${fmtPrice(v, ccy, unit)} <span class="${clsChg(pct)}">${fmtChg(pct)}</span>`;
+    tip.innerHTML = `<b>${dtStr}</b><br>${fmtPrice(v, ccy, unit)} <span class="${clsChg(p)}">${fmtChg(p)}</span>`;
     tip.hidden = false;
     const sx = X(t) * r.width / W, tw = tip.offsetWidth;
     let L = sx + 10; if (L + tw > r.width) L = sx - tw - 10;
@@ -743,7 +980,13 @@ function drawMiniChart(box, pts, ccy, unit, rangeKey) {
   };
   ov.addEventListener('pointermove', mv);
   ov.addEventListener('pointerdown', mv);
-  ov.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { g.style.display = 'none'; tip.hidden = true; } });
+  ov.addEventListener('pointerleave', e => {
+    if (e.pointerType === 'mouse') {
+      g.style.display = 'none';
+      tip.hidden = true;
+      setHeader(last, null);
+    }
+  });
 }
 
 function mountDetail(item, container) {
@@ -752,51 +995,75 @@ function mountDetail(item, container) {
   const ccy = tab === 'eur' ? 'EUR' : 'USD';
   const spec = item[tab];
   const q = STATE.quotes[spec.sym] || {};
-  const ranges = item.kind === 'crypto' ? ['1D', '7D', '1M', '1Y'] : ['1D', '5D', '1M', '6M', '1Y'];
-  let activeRange = item.kind === 'crypto' ? '7D' : '1M';
+  const ranges = ['1D', '5D', '1M', 'YTD', '1Y', '3Y', '5Y'];
+  let activeRange = 'YTD';
 
-  // 52W range bar
-  let w52Html = '<span>52W Range</span>–';
+  // 52W Range Bar
+  let w52Html = '<span>52W Range</span><strong>–</strong>';
   if (q.lo52 != null && q.hi52 != null && q.hi52 > q.lo52 && q.price != null) {
     const pos = Math.max(0, Math.min(100, (q.price - q.lo52) / (q.hi52 - q.lo52) * 100));
-    w52Html = `<span>52W Range</span><div class="w52"><div class="w52-track"><i class="w52-dot" style="left:${pos.toFixed(1)}%"></i></div><div class="w52-ends"><em>${fmtPrice(q.lo52, ccy, spec.unit)}</em><em>${fmtPrice(q.hi52, ccy, spec.unit)}</em></div></div>`;
+    w52Html = `<span>52W Range</span><div class="w52-track"><i class="w52-dot" style="left:${pos.toFixed(1)}%"></i></div><div class="w52-ends"><em>${fmtPrice(q.lo52, ccy, spec.unit)}</em><em>${fmtPrice(q.hi52, ccy, spec.unit)}</em></div>`;
   }
 
+  // Extended Hours Box (US)
+  let extBox = '';
+  if (tab === 'usd' && q.ext_price != null && (q.ext_type === 'POST_MKT' || q.ext_type === 'PRE_MKT' || q.status === 'POST_MKT' || q.status === 'PRE_MKT')) {
+    const lbl = (q.ext_type === 'PRE_MKT' || q.status === 'PRE_MKT') ? 'Pre-Market' : 'After-Hours';
+    extBox = `
+      <div class="ext-box">
+        <div>
+          <div class="lbl">${lbl}</div>
+          <div class="meta">${q.ext_time || q.time || ''}${q.ext_vol ? ' · Vol ' + fmtVol(q.ext_vol) : ''}${q.ext_src ? ' · ' + q.ext_src : ''}</div>
+        </div>
+        <div class="val">${fmtPrice(q.ext_price, ccy, spec.unit)} <span class="${clsChg(q.ext_pct)}">${fmtAbs(q.ext_chg, ccy, spec.unit)} (${fmtChg(q.ext_pct)})</span></div>
+      </div>
+    `;
+  }
+
+  // Korea / ADR notes
   let extraNote = '';
   if (tab === 'eur' && spec.krx && STATE.krx[spec.krx]) {
     const k = STATE.krx[spec.krx];
     const eurEq = STATE.fx.KRW_EUR ? (k.price_krw * STATE.fx.KRW_EUR) : null;
     extraNote = `<div class="det-note">Korea Exchange (${spec.krx}): ₩${Math.round(k.price_krw).toLocaleString('en-US')} (${fmtChg(k.chg_pct)})` +
-      (eurEq ? ` ≈ €${eurEq.toFixed(2)} at ECB KRW/EUR rate.` : '.') + ` Primary EUR quote above is ${spec.disp} (${spec.exch}).</div>`;
+      (eurEq ? ` ≈ €${eurEq.toFixed(2)} at ECB KRW/EUR rate.` : '.') + ` Primary EUR quote is ${spec.disp} (${spec.exch}).</div>`;
   } else if (tab === 'usd' && item.id === 'SKHY') {
-    extraNote = `<div class="det-note">US-listed NASDAQ ADR (SKHY). Switch to the EUR tab for the Frankfurt EUR listing (HY9H) and Korea Exchange (000660.KS) reference.</div>`;
+    extraNote = `<div class="det-note">US-listed NASDAQ ADR (SKHY). Switch to EUR tab for Frankfurt listing (HY9H) and Korea Exchange (000660.KS) reference.</div>`;
   }
 
   container.innerHTML = `
     <div class="det-top">
-      <div class="rng">${ranges.map(r => `<button type="button" data-r="${r}" class="${r === activeRange ? 'on' : ''}">${r}</button>`).join('')}</div>
-      <span style="font-size:.74rem;color:var(--muted)">${spec.sym} · ${spec.exch}</span>
+      <div class="det-ret" id="dret-${item.id}">Loading…</div>
+      <div class="det-sym">${spec.sym} · ${spec.exch}</div>
     </div>
+    <div class="rng">${ranges.map(r => `<button type="button" data-r="${r}" class="${r === activeRange ? 'on' : ''}">${r}</button>`).join('')}</div>
     <div class="plot"><div class="empty-msg">Loading chart…</div></div>
-    <div class="det-meta">
-      <div><span>Prev Close</span>${fmtPrice(q.prev, ccy, spec.unit)}</div>
-      <div><span>Volume</span>${fmtVol(q.vol)}</div>
-      <div><span>Market Cap</span>${fmtCap(getTabMcap(item, tab), ccy)}</div>
+    <div class="rets" id="rets-${item.id}">
+      ${['YTD', '1Y', '3Y', '5Y'].map(k => `<div class="rtile${k === activeRange ? ' on' : ''}" data-r="${k}"><span>${k}</span><strong class="fl">…</strong></div>`).join('')}
+    </div>
+    ${extBox}
+    <div class="stats">
+      <div><span>Prev Close</span><strong>${fmtPrice(q.prev, ccy, spec.unit)}</strong></div>
+      <div><span>Volume</span><strong>${fmtVol(q.vol)}</strong></div>
+      <div><span>Market Cap</span><strong>${fmtCap(getTabMcap(item, tab), ccy)}</strong></div>
       <div>${w52Html}</div>
     </div>
     ${extraNote}
   `;
 
   const plotBox = container.querySelector('.plot');
+  const retEl = container.querySelector(`#dret-${item.id}`);
   const rngBar = container.querySelector('.rng');
+  const retsWrap = container.querySelector(`#rets-${item.id}`);
 
   async function show(rk) {
     activeRange = rk;
     rngBar.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.r === rk));
+    retsWrap.querySelectorAll('.rtile').forEach(t => t.classList.toggle('on', t.dataset.r === rk));
     plotBox.innerHTML = '<div class="empty-msg">Loading chart…</div>';
     try {
-      const pts = await loadChartSeries(item, tab, rk);
-      drawMiniChart(plotBox, pts, ccy, spec.unit, rk);
+      const pts = await getSeriesForRange(item, tab, rk);
+      drawChart(plotBox, retEl, pts, ccy, spec.unit, rk);
     } catch (e) {
       plotBox.innerHTML = '<div class="empty-msg">Chart unavailable offline or rate-limited.</div>';
     }
@@ -806,7 +1073,22 @@ function mountDetail(item, container) {
     e.stopPropagation();
     show(b.dataset.r);
   }));
+  retsWrap.querySelectorAll('.rtile').forEach(t => t.addEventListener('click', e => {
+    e.stopPropagation();
+    show(t.dataset.r);
+  }));
+
+  // Load initial chart + compute YTD / 1Y / 3Y / 5Y returns in parallel
   show(activeRange);
+  computeAllReturns(item, tab).then(rets => {
+    for (const k of ['YTD', '1Y', '3Y', '5Y']) {
+      const elR = retsWrap.querySelector(`.rtile[data-r="${k}"] strong`);
+      if (!elR) continue;
+      const v = rets[k];
+      elR.textContent = fmtRet(v);
+      elR.className = clsChg(v);
+    }
+  });
 }
 
 function renderAll() {
@@ -826,17 +1108,18 @@ function setTab(t) {
 $('tab-usd').addEventListener('click', () => setTab('usd'));
 $('tab-eur').addEventListener('click', () => setTab('eur'));
 $('btn-refresh').addEventListener('click', () => refreshLive());
+$('btn-theme').addEventListener('click', () => {
+  applyTheme(STATE.theme === 'dark' ? 'light' : 'dark');
+  if (STATE.openId) renderGroups();
+});
 
-// Initial instant paint from embedded snapshot, then immediately fetch live quotes
 renderAll();
 refreshLive();
 
-// Auto-refresh every 60s when visible
 setInterval(() => {
   if (document.visibilityState === 'visible') refreshLive();
 }, 60000);
 
-// Service worker registration for PWA offline support
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
@@ -851,7 +1134,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
         tabs.forEach(t => t.classList.toggle('on', t.getAttribute('href') === '#' + e.target.id));
       }
     });
-  }, {rootMargin: '-30% 0px -60% 0px'});
+  }, {rootMargin: '-25% 0px -65% 0px'});
   secs.forEach(s => s && io.observe(s));
 }
 }
