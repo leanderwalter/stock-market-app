@@ -295,17 +295,22 @@ def fetch_krx_refs(prev_krx=None):
     return out
 
 
-def fetch_ytd_base_one(sym, is_crypto=False):
-    """Return closing price at start of current UTC year (last bar <= Jan 1), or None if IPO'd later."""
-    yr = datetime.datetime.now(datetime.timezone.utc).year
-    jan1_ms = int(datetime.datetime(yr, 1, 1, tzinfo=datetime.timezone.utc).timestamp() * 1000)
+def fetch_period_bases_one(sym, is_crypto=False):
+    """Return (ytd_base, wtd_base) from daily bars.
+    - ytd_base: last daily close <= Jan 1 UTC of current year (None if IPO'd >14d after Jan 1).
+    - wtd_base: last daily close < Monday 00:00 UTC of current ISO week (previous week's close).
+    """
+    now_utc = datetime.datetime.now(datetime.timezone.utc)
+    jan1_ms = int(datetime.datetime(now_utc.year, 1, 1, tzinfo=datetime.timezone.utc).timestamp() * 1000)
+    mon_dt = datetime.datetime(now_utc.year, now_utc.month, now_utc.day, tzinfo=datetime.timezone.utc) - datetime.timedelta(days=now_utc.weekday())
+    mon_ms = int(mon_dt.timestamp() * 1000)
     max_gap_ms = 14 * 86400 * 1000
     try:
         if is_crypto:
             pair_map = {"BTC-USD": "XXBTZUSD", "BTC-EUR": "XXBTZEUR", "ETH-USD": "XETHZUSD", "ETH-EUR": "XETHZEUR"}
             pair = pair_map.get(sym)
             if not pair:
-                return None
+                return None, None
             d = get_json(f"https://api.kraken.com/0/public/OHLC?pair={pair}&interval=1440", timeout=10)
             rows = d.get("result", {}).get(pair, [])
             pts = sorted((int(r[0]) * 1000, float(r[4])) for r in rows if r[4] is not None)
@@ -318,24 +323,43 @@ def fetch_ytd_base_one(sym, is_crypto=False):
                 for b in bars
                 if b.get("tradeTimeinMills") and b.get("close") is not None
             )
-        if len(pts) < 2 or pts[0][0] > jan1_ms + max_gap_ms:
-            return None
-        base = pts[0][1]
+        if len(pts) < 2:
+            return None, None
+
+        ytd_base = None
+        if pts[0][0] <= jan1_ms + max_gap_ms:
+            ytd_base = pts[0][1]
+            for ts, val in pts:
+                if ts <= jan1_ms:
+                    ytd_base = val
+                else:
+                    break
+
+        wtd_base = None
         for ts, val in pts:
-            if ts <= jan1_ms:
-                base = val
+            if ts < mon_ms:
+                wtd_base = val
             else:
                 break
-        return base
+
+        return ytd_base, wtd_base
     except Exception:
-        return None
+        return None, None
 
 
-def fetch_ytd_bases(prev_ytd=None):
-    out = dict(prev_ytd or {})
-    yr = str(datetime.datetime.now(datetime.timezone.utc).year)
-    if out.get("_year") != yr:
-        out = {"_year": yr}
+def fetch_period_bases(prev_ytd=None, prev_wtd=None):
+    now_utc = datetime.datetime.now(datetime.timezone.utc)
+    yr = str(now_utc.year)
+    iso = now_utc.isocalendar()
+    wk = f"{iso.year}-W{iso.week:02d}"
+
+    ytd = dict(prev_ytd or {})
+    if ytd.get("_year") != yr:
+        ytd = {"_year": yr}
+    wtd = dict(prev_wtd or {})
+    if wtd.get("_week") != wk:
+        wtd = {"_week": wk}
+
     jobs = []
     seen = set()
     for it in CATALOG:
@@ -344,18 +368,21 @@ def fetch_ytd_bases(prev_ytd=None):
             sym = it[tab]["sym"]
             if sym not in seen:
                 seen.add(sym)
-                if sym not in out or out[sym] is None:
+                if (sym not in ytd or ytd[sym] is None) or (sym not in wtd or wtd[sym] is None):
                     jobs.append((sym, is_c))
     if not jobs:
-        return out
+        return ytd, wtd
+
     with concurrent.futures.ThreadPoolExecutor(max_workers=12) as ex:
-        futs = {ex.submit(fetch_ytd_base_one, sym, is_c): sym for sym, is_c in jobs}
+        futs = {ex.submit(fetch_period_bases_one, sym, is_c): sym for sym, is_c in jobs}
         for f in concurrent.futures.as_completed(futs):
             sym = futs[f]
-            val = f.result()
-            if val is not None:
-                out[sym] = val
-    return out
+            yv, wv = f.result()
+            if yv is not None:
+                ytd[sym] = yv
+            if wv is not None:
+                wtd[sym] = wv
+    return ytd, wtd
 
 
 def main():
@@ -374,7 +401,7 @@ def main():
     quotes.update(fetch_crypto())
     fx = fetch_fx()
     krx = fetch_krx_refs(prev_snap.get("krx"))
-    ytd_base = fetch_ytd_bases(prev_snap.get("ytd_base"))
+    ytd_base, wtd_base = fetch_period_bases(prev_snap.get("ytd_base"), prev_snap.get("wtd_base"))
 
     # Compute Samsung Electronics market cap from LSE USD GDR if missing
     if "SMSN-GB" in quotes and not quotes["SMSN-GB"].get("mcap") and quotes["SMSN-GB"].get("price"):
@@ -385,11 +412,12 @@ def main():
         "fx": fx,
         "krx": krx,
         "ytd_base": ytd_base,
+        "wtd_base": wtd_base,
         "quotes": quotes,
     }
     with open(path, "w", encoding="utf-8") as f:
         json.dump(snap, f, indent=2)
-    print(f"Saved {path}: {len(quotes)} quotes, {len(krx)} KRX refs, {len(ytd_base)-1} YTD bases, USD/EUR={fx.get('USD_EUR')}")
+    print(f"Saved {path}: {len(quotes)} quotes, {len(krx)} KRX refs, {len(ytd_base)-1} YTD bases, {len(wtd_base)-1} WTD bases, USD/EUR={fx.get('USD_EUR')}")
 
 
 if __name__ == "__main__":

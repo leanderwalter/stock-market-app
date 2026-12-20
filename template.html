@@ -200,12 +200,16 @@ footer ul{padding-left:1.2em;margin:.35rem 0}
   .tile .reading{font-size:1.42rem}
   .sec-head h2{font-size:1.25rem}
   section{margin-top:1.55rem}
-  table.qt{font-size:.88rem}
-  table.qt tr.row td{padding:.52rem .25rem}
-  .co{font-size:.92rem}
-  .pr{font-size:.94rem}
-  .ytd{font-size:.86rem}
+  table.qt{font-size:.84rem}
+  table.qt th{font-size:.68rem;padding:.3rem .22rem}
+  table.qt tr.row td{padding:.48rem .22rem}
+  .co{font-size:.9rem}
+  .pr{font-size:.9rem}
+  .chg{font-size:.84rem}
+  .ytd{font-size:.84rem}
   .mc{font-size:.8rem}
+  table.qt th.mc-col,table.qt td.mc-col{display:none}
+  .mc-in{display:inline}
   .det-meta{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tabbar{
     display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;
@@ -221,8 +225,11 @@ footer ul{padding-left:1.2em;margin:.35rem 0}
   .tabbar a.on{text-decoration:underline solid;text-underline-offset:.22em}
 }
 @media(max-width:480px){
-  table.qt th.mc-col,table.qt td.mc-col{display:none}
-  .mc-in{display:inline}
+  .chg small{display:none}
+  table.qt{font-size:.8rem}
+  table.qt tr.row td{padding:.46rem .18rem}
+  .pr{font-size:.86rem}
+  .chg,.ytd{font-size:.8rem}
 }
 </style>
 </head>
@@ -299,6 +306,7 @@ const STATE = {
   fx: Object.assign({}, (BOOT && BOOT.snapshot && BOOT.snapshot.fx) || {USD_EUR: 0.934, EUR_USD: 1.07, KRW_EUR: 0.000694}),
   krx: Object.assign({}, (BOOT && BOOT.snapshot && BOOT.snapshot.krx) || {}),
   ytdBase: Object.assign({}, (BOOT && BOOT.snapshot && BOOT.snapshot.ytd_base) || {}),
+  wtdBase: Object.assign({}, (BOOT && BOOT.snapshot && BOOT.snapshot.wtd_base) || {}),
   live: false,
   lastTime: (BOOT && BOOT.snapshot && BOOT.snapshot.fetched_utc) || null,
   openId: null,
@@ -719,7 +727,7 @@ function renderGroups() {
 
     const tbl = document.createElement('table');
     tbl.className = 'qt';
-    tbl.innerHTML = `<thead><tr><th>Instrument</th><th>Price</th><th>Day</th><th>YTD</th><th class="mc-col">Mkt Cap</th></tr></thead><tbody></tbody>`;
+    tbl.innerHTML = `<thead><tr><th>Instrument</th><th>Price</th><th>Day</th><th>WTD</th><th>YTD</th><th class="mc-col">Mkt Cap</th></tr></thead><tbody></tbody>`;
     const tb = tbl.querySelector('tbody');
 
     items.forEach((it, idx) => {
@@ -728,7 +736,9 @@ function renderGroups() {
       const mcap = getTabMcap(it, tab);
       const isOpen = STATE.openId === it.id;
 
-      // Live YTD % from Jan-1 baseline + current live price
+      // Live WTD % (vs prior week close) and YTD % (vs Jan-1 baseline)
+      const wBase = STATE.wtdBase[spec.sym];
+      const wtdPct = (wBase && q.price != null) ? ((q.price - wBase) / wBase * 100) : null;
       const yBase = STATE.ytdBase[spec.sym];
       const ytdPct = (yBase && q.price != null) ? ((q.price - yBase) / yBase * 100) : null;
 
@@ -757,6 +767,7 @@ function renderGroups() {
         </td>
         <td class="pr">${fmtPrice(q.price, ccy, spec.unit)}${extPriceHtml}</td>
         <td class="chg ${clsChg(q.chg_pct)}">${fmtChg(q.chg_pct)}${q.chg != null ? `<small>${fmtAbs(q.chg, ccy, spec.unit)}</small>` : ''}</td>
+        <td class="ytd ${clsChg(wtdPct)}">${fmtRet(wtdPct)}</td>
         <td class="ytd ${clsChg(ytdPct)}">${fmtRet(ytdPct)}</td>
         <td class="mc mc-col">${fmtCap(mcap, ccy)}</td>
       `;
@@ -769,7 +780,7 @@ function renderGroups() {
       if (isOpen) {
         const dtr = document.createElement('tr');
         dtr.className = 'detail';
-        dtr.innerHTML = `<td colspan="5"><div class="det-box" id="det-${it.id}"></div></td>`;
+        dtr.innerHTML = `<td colspan="6"><div class="det-box" id="det-${it.id}"></div></td>`;
         tb.appendChild(dtr);
         requestAnimationFrame(() => mountDetail(it, dtr.querySelector('.det-box')));
       }
