@@ -385,6 +385,82 @@ def fetch_period_bases(prev_ytd=None, prev_wtd=None):
     return ytd, wtd
 
 
+def _ms_to_date(ms):
+    return datetime.datetime.fromtimestamp(ms / 1000, tz=datetime.timezone.utc).strftime("%Y-%m-%d")
+
+
+def fetch_ath_one(sym, is_crypto=False):
+    """Return {'price': float, 'date': 'YYYY-MM-DD'} for true All-Time High using bar highs."""
+    best_p, best_ms = None, None
+    try:
+        if is_crypto:
+            pair_map = {"BTC-USD": "XXBTZUSD", "BTC-EUR": "XXBTZEUR", "ETH-USD": "XETHZUSD", "ETH-EUR": "XETHZEUR"}
+            pair = pair_map.get(sym)
+            if not pair:
+                return None
+            for iv in (10080, 1440):
+                d = get_json(f"https://api.kraken.com/0/public/OHLC?pair={pair}&interval={iv}", timeout=10)
+                for r in d.get("result", {}).get(pair, []):
+                    hi = float(r[2])
+                    ts = int(r[0]) * 1000
+                    if best_p is None or hi > best_p:
+                        best_p, best_ms = hi, ts
+        else:
+            for rng in ("ALL", "5Y", "1Y"):
+                try:
+                    url = f"https://ts-api.cnbc.com/harmony/app/charts/{rng}.json?symbol={urllib.parse.quote(sym)}"
+                    d = get_json(url, timeout=10)
+                    for b in d.get("barData", {}).get("priceBars", []):
+                        hi = parse_num(b.get("high")) or parse_num(b.get("close"))
+                        ts = b.get("tradeTimeinMills")
+                        if hi is not None and ts:
+                            if best_p is None or hi > best_p:
+                                best_p, best_ms = hi, int(ts)
+                except Exception:
+                    continue
+        if best_p is not None and best_ms is not None:
+            return {"price": round(best_p, 4), "date": _ms_to_date(best_ms)}
+        return None
+    except Exception:
+        return None
+
+
+def fetch_all_aths(quotes, prev_ath=None):
+    out = dict(prev_ath or {})
+    jobs = []
+    seen = set()
+    for it in CATALOG:
+        is_c = it.get("kind") == "crypto"
+        for tab in ("usd", "eur"):
+            sym = it[tab]["sym"]
+            if sym not in seen:
+                seen.add(sym)
+                if sym not in out or not out[sym] or not out[sym].get("price"):
+                    jobs.append((sym, is_c))
+
+    if jobs:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=10) as ex:
+            futs = {ex.submit(fetch_ath_one, sym, is_c): sym for sym, is_c in jobs}
+            for f in concurrent.futures.as_completed(futs):
+                sym = futs[f]
+                val = f.result()
+                if val is not None:
+                    out[sym] = val
+
+    # Ensure current price and 52W high never exceed stored ATH
+    today_str = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+    for sym, q in quotes.items():
+        cur_best = (out.get(sym) or {}).get("price") or 0
+        cand_p = q.get("price")
+        cand_hi52 = q.get("hi52")
+        if cand_hi52 and cand_hi52 > cur_best:
+            out[sym] = {"price": round(cand_hi52, 4), "date": (out.get(sym) or {}).get("date") or today_str}
+            cur_best = cand_hi52
+        if cand_p and cand_p > cur_best:
+            out[sym] = {"price": round(cand_p, 4), "date": today_str}
+    return out
+
+
 def main():
     os.makedirs(DATA, exist_ok=True)
     path = os.path.join(DATA, "snapshot.json")
@@ -402,6 +478,7 @@ def main():
     fx = fetch_fx()
     krx = fetch_krx_refs(prev_snap.get("krx"))
     ytd_base, wtd_base = fetch_period_bases(prev_snap.get("ytd_base"), prev_snap.get("wtd_base"))
+    ath = fetch_all_aths(quotes, prev_snap.get("ath"))
 
     # Compute Samsung Electronics market cap from LSE USD GDR if missing
     if "SMSN-GB" in quotes and not quotes["SMSN-GB"].get("mcap") and quotes["SMSN-GB"].get("price"):
@@ -413,11 +490,12 @@ def main():
         "krx": krx,
         "ytd_base": ytd_base,
         "wtd_base": wtd_base,
+        "ath": ath,
         "quotes": quotes,
     }
     with open(path, "w", encoding="utf-8") as f:
         json.dump(snap, f, indent=2)
-    print(f"Saved {path}: {len(quotes)} quotes, {len(krx)} KRX refs, {len(ytd_base)-1} YTD bases, {len(wtd_base)-1} WTD bases, USD/EUR={fx.get('USD_EUR')}")
+    print(f"Saved {path}: {len(quotes)} quotes, {len(krx)} KRX refs, {len(ytd_base)-1} YTD, {len(wtd_base)-1} WTD, {len(ath)} ATHs")
 
 
 if __name__ == "__main__":

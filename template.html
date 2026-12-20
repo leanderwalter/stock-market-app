@@ -170,8 +170,9 @@ tr.detail td{padding:.75rem 0 1.05rem;border-bottom:1px solid var(--ink);backgro
 .ext-box .lbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-right:.45rem}
 .ext-box .meta{font-size:.72rem;color:var(--muted)}
 
-.det-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem .9rem;margin-top:.5rem;padding-top:.55rem;border-top:1px solid var(--hair);font-size:.8rem}
+.det-meta{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.5rem .85rem;margin-top:.5rem;padding-top:.55rem;border-top:1px solid var(--hair);font-size:.8rem}
 .det-meta div span{display:block;color:var(--muted);font-size:.7rem;text-transform:uppercase;letter-spacing:.04em}
+.det-meta div small{display:block;font-size:.7rem;color:var(--muted)}
 .det-note{margin-top:.5rem;font-size:.75rem;color:var(--muted)}
 
 /* 52W Range Bar */
@@ -214,7 +215,7 @@ footer ul{padding-left:1.2em;margin:.35rem 0}
   .chg{font-size:.84rem}
   .ytd{font-size:.84rem}
   .mc{font-size:.8rem}
-  table.qt th.mc-col,table.qt td.mc-col{display:none}
+  table.qt th.mc-col,table.qt td.mc-col,table.qt th.ath-col,table.qt td.ath-col{display:none}
   .mc-in{display:inline}
   .det-meta{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tabbar{
@@ -315,6 +316,7 @@ const STATE = {
   krx: Object.assign({}, (BOOT && BOOT.snapshot && BOOT.snapshot.krx) || {}),
   ytdBase: Object.assign({}, (BOOT && BOOT.snapshot && BOOT.snapshot.ytd_base) || {}),
   wtdBase: Object.assign({}, (BOOT && BOOT.snapshot && BOOT.snapshot.wtd_base) || {}),
+  ath: Object.assign({}, (BOOT && BOOT.snapshot && BOOT.snapshot.ath) || {}),
   live: false,
   lastTime: (BOOT && BOOT.snapshot && BOOT.snapshot.fetched_utc) || null,
   openId: null,
@@ -728,6 +730,32 @@ function renderOverview() {
   $('tiles').innerHTML = tiles.map(t => `<li class="tile"><h3>${t.h}</h3><div class="reading">${t.r}</div><div class="sub">${t.s}</div></li>`).join('');
 }
 
+function getAthInfo(sym, q) {
+  const rec = STATE.ath[sym];
+  const storedP = rec && rec.price ? rec.price : null;
+  const hi52 = q && q.hi52 ? q.hi52 : null;
+  const liveP = q && q.price != null ? q.price : null;
+  let athP = storedP;
+  let athDate = rec && rec.date ? rec.date : null;
+  if (hi52 != null && (athP == null || hi52 > athP)) athP = hi52;
+  if (liveP != null && (athP == null || liveP >= athP)) {
+    return {price: liveP, date: new Date().toISOString().slice(0, 10), pct: 0, isNew: true};
+  }
+  if (athP == null || liveP == null) return {price: athP, date: athDate, pct: null, isNew: false};
+  const pct = (liveP - athP) / athP * 100;
+  return {price: athP, date: athDate, pct: pct > -0.05 ? 0 : pct, isNew: pct > -0.05};
+}
+function fmtAth(info) {
+  if (!info || info.pct == null) return '–';
+  if (info.isNew || info.pct === 0) return '0.0%';
+  const d = Math.abs(info.pct) >= 100 ? 0 : 1;
+  return info.pct.toFixed(d) + '%';
+}
+function clsAth(info) {
+  if (!info || info.pct == null) return 'fl';
+  return (info.isNew || info.pct === 0) ? 'up' : 'dn';
+}
+
 function renderGroups() {
   const tab = STATE.tab;
   const ccy = tab === 'eur' ? 'EUR' : 'USD';
@@ -746,7 +774,7 @@ function renderGroups() {
 
     const tbl = document.createElement('table');
     tbl.className = 'qt';
-    tbl.innerHTML = `<thead><tr><th>Instrument</th><th>Price</th><th>Day</th><th>WTD</th><th>YTD</th><th class="mc-col">Mkt Cap</th></tr></thead><tbody></tbody>`;
+    tbl.innerHTML = `<thead><tr><th>Instrument</th><th>Price</th><th>Day</th><th>WTD</th><th>YTD</th><th class="ath-col">ATH</th><th class="mc-col">Mkt Cap</th></tr></thead><tbody></tbody>`;
     const tb = tbl.querySelector('tbody');
 
     items.forEach((it, idx) => {
@@ -755,11 +783,12 @@ function renderGroups() {
       const mcap = getTabMcap(it, tab);
       const isOpen = STATE.openId === it.id;
 
-      // Live WTD % (vs prior week close) and YTD % (vs Jan-1 baseline)
+      // Live WTD %, YTD %, and ATH %
       const wBase = STATE.wtdBase[spec.sym];
       const wtdPct = (wBase && q.price != null) ? ((q.price - wBase) / wBase * 100) : null;
       const yBase = STATE.ytdBase[spec.sym];
       const ytdPct = (yBase && q.price != null) ? ((q.price - yBase) / yBase * 100) : null;
+      const athInfo = getAthInfo(spec.sym, q);
 
       // US After-Hours / Pre-Market cleanly under the regular price
       let extPriceHtml = '';
@@ -776,18 +805,21 @@ function renderGroups() {
         krxNote = ` · KRX ≈ €${eurEq.toFixed(0)}`;
       }
 
+      const mobAth = athInfo.pct != null ? ` · ATH <span class="${clsAth(athInfo)}">${fmtAth(athInfo)}</span>` : '';
+
       const tr = document.createElement('tr');
       tr.className = 'row' + (isOpen ? ' open' : '');
       tr.dataset.id = it.id;
       tr.innerHTML = `
         <td>
           <div class="nm">${g.ranked ? `<span class="rk">#${idx + 1}</span>` : ''}<span class="co">${it.name}</span></div>
-          <span class="tk">${spec.disp} · ${spec.exch}${krxNote}${mcap ? `<span class="mc-in"> · ${fmtCap(mcap, ccy)}</span>` : ''}</span>
+          <span class="tk">${spec.disp} · ${spec.exch}${krxNote}<span class="mc-in">${mcap ? ` · ${fmtCap(mcap, ccy)}` : ''}${mobAth}</span></span>
         </td>
         <td class="pr">${fmtPrice(q.price, ccy, spec.unit)}${extPriceHtml}</td>
         <td class="chg ${clsChg(q.chg_pct)}">${fmtChg(q.chg_pct)}${q.chg != null ? `<small>${fmtAbs(q.chg, ccy, spec.unit)}</small>` : ''}</td>
         <td class="ytd ${clsChg(wtdPct)}">${fmtRet(wtdPct)}</td>
         <td class="ytd ${clsChg(ytdPct)}">${fmtRet(ytdPct)}</td>
+        <td class="ytd ath-col ${clsAth(athInfo)}">${fmtAth(athInfo)}</td>
         <td class="mc mc-col">${fmtCap(mcap, ccy)}</td>
       `;
       tr.addEventListener('click', () => {
@@ -799,7 +831,7 @@ function renderGroups() {
       if (isOpen) {
         const dtr = document.createElement('tr');
         dtr.className = 'detail';
-        dtr.innerHTML = `<td colspan="6"><div class="det-box" id="det-${it.id}"></div></td>`;
+        dtr.innerHTML = `<td colspan="7"><div class="det-box" id="det-${it.id}"></div></td>`;
         tb.appendChild(dtr);
         requestAnimationFrame(() => mountDetail(it, dtr.querySelector('.det-box')));
       }
@@ -1100,6 +1132,12 @@ function mountDetail(item, container) {
     extraNote = `<div class="det-note">US-listed NASDAQ ADR (SKHY). Switch to the EUR tab for the Frankfurt EUR listing (HY9H) and Korea Exchange (000660.KS) reference.</div>`;
   }
 
+  const athInfo = getAthInfo(spec.sym, q);
+  const athDt = athInfo.date ? new Date(athInfo.date + 'T00:00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'}) : '';
+  const athHtml = athInfo.price != null
+    ? `<span>All-Time High</span>${fmtPrice(athInfo.price, ccy, spec.unit)} <em class="${clsAth(athInfo)}" style="font-style:normal">${athInfo.isNew ? 'New ATH' : fmtAth(athInfo)}</em>${athDt ? `<small>${athDt}</small>` : ''}`
+    : '<span>All-Time High</span>–';
+
   container.innerHTML = `
     <div class="det-top">
       <div class="det-ret" id="dret-${item.id}">Loading…</div>
@@ -1115,6 +1153,7 @@ function mountDetail(item, container) {
       <div><span>Prev Close</span>${fmtPrice(q.prev, ccy, spec.unit)}</div>
       <div><span>Volume</span>${fmtVol(q.vol)}</div>
       <div><span>Market Cap</span>${fmtCap(getTabMcap(item, tab), ccy)}</div>
+      <div>${athHtml}</div>
       <div>${w52Html}</div>
     </div>
     ${extraNote}
